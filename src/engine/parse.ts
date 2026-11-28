@@ -1,0 +1,695 @@
+// Rules parser: a Hinglish (Roman, Devanagari or mixed) utterance -> attendance, advances, payments, queries.
+// Left to right scan over normalised tokens. Names collect as "pending" until a status or an amount arrives.
+
+import type { Action, Ambiguity, Correction, Days, ParseResult, Query, Worker } from './types.ts';
+import { HARD, SOFT, RS, isBoundary, isFiller, phoneticKey, tokenize } from './normalize.ts';
+import { isAadhaToken, isDedhToken, isMultiplierToken, isNumberToken, parseNumberAt } from './numbers.ts';
+import { absentPhraseLength, isCameToken, isNahiToken, makeCorrection, matchCue } from './corrections.ts';
+import { buildIndex, matchNameAt } from './roster.ts';
+import type { NameMatch } from './roster.ts';
+
+const K = phoneticKey;
+const ks = (words: string[]): Set<string> => new Set(words.map(K));
+
+// ---------------------------------------------------------------------------
+// Lexicon
+// ---------------------------------------------------------------------------
+
+const NAHI = ['nahi', 'nahin', 'nahee', 'नहीं', 'नही', 'na', 'naa'];
+const CAME = [
+  'aaya', 'aaye', 'aayi', 'aya', 'aye', 'ayi', 'आया', 'आये', 'आए', 'आई', 'aayee', 'hazir', 'haazir', 'हाज़िर', 'हाजिर', 'present',
+  'aata', 'aate', 'aati',
+];
+const HAZRI = [
+  'hazri', 'hazari', 'hajri', 'hajiri', 'hazeri', 'hazree', 'haazri', 'haziri', 'hazaree', 'हाज़री', 'हाजिरी', 'हाज़िरी', 'हाजरी', 'hazri',
+];
+const DIN = ['din', 'दिन', 'day', 'days'];
+const POORA = ['poora', 'pura', 'poori', 'puri', 'पूरा', 'पुरा', 'पूरी', 'puraa'];
+
+const HAZRI_KEYS = ks(HAZRI);
+const DIN_KEYS = ks(DIN);
+
+interface StatusPattern {
+  seq: Set<string>[];
+  days: Days;
+  guard?: 'noMult' | 'aayaNahi';
+  /** Plain "aaya / present": says nothing about how long, so a later "aadha din" refines it. */
+  generic?: boolean;
+}
+
+function pat(days: Days, guard: StatusPattern['guard'], ...elems: Array<string | string[]>): StatusPattern {
+  return { seq: elems.map((e) => ks(Array.isArray(e) ? e : [e])), days, guard };
+}
+
+const STATUS_PATTERNS: StatusPattern[] = [
+  pat(0, undefined, NAHI, CAME),
+  pat(0, 'aayaNahi', CAME, ['hi', 'ही'], NAHI),
+  pat(0, 'aayaNahi', CAME, NAHI),
+  pat(0, undefined, ['did', 'didn', 'could', 'couldn'], ['not', 't'], ['come', 'came']),
+  pat(0, undefined, ["didn't", 'didnt', "wasn't", 'wasnt', "couldn't", 'couldnt', "hasn't", 'hasnt', 'never', 'not'], ['come', 'came', 'present', 'here']),
+  pat(0, undefined, ['gair', 'ghair', 'gayr'], ['hazir', 'haazir', 'हाज़िर']),
+  pat(0, undefined, ['hazir', 'haazir', 'हाज़िर'], NAHI),
+  pat(0, undefined, ['gayab', 'gaayab', 'गायब', 'ghayab']),
+  pat(0, undefined, ['chhutti', 'chutti', 'chhuti', 'छुट्टी', 'chhutty', 'chuti']),
+  pat(0, undefined, ['absent', 'ab-sent', 'अबसेंट', 'एब्सेंट']),
+  pat(0, undefined, ['leave', 'लीव', 'off', 'ऑफ']),
+  pat(1.5, undefined, ['dedh', 'derh', 'dedha', 'डेढ़', 'डेढ'], HAZRI),
+  pat(1.5, undefined, ['dedh', 'derh', 'dedha', 'डेढ़', 'डेढ'], DIN),
+  pat(1.5, 'noMult', ['dedh', 'derh', 'dedha', 'डेढ़', 'डेढ']),
+  pat(2, undefined, ['do', 'दो', 'doo'], HAZRI),
+  pat(2, undefined, ['double', 'doubel', 'dabal', 'डबल'], HAZRI),
+  pat(2, undefined, ['double', 'doubel', 'dabal', 'डबल']),
+  pat(1, undefined, ['ek', 'एक'], HAZRI),
+  pat(1, undefined, POORA, DIN),
+  pat(1, undefined, ['full', 'फुल', 'फूल'], DIN),
+  pat(1, undefined, ['full', 'फुल', 'फूल']),
+  pat(1, undefined, POORA),
+  pat(0.5, undefined, ['aadha', 'adha', 'aadhe', 'आधा', 'आधी', 'आधे', 'aadhi', 'adhi'], DIN),
+  pat(0.5, undefined, ['aadhi', 'adhi', 'आधी'], HAZRI),
+  pat(0.5, undefined, ['half', 'haaf', 'haf', 'हाफ', 'हॉफ'], DIN),
+  pat(0.5, undefined, ['half', 'haaf', 'haf', 'हाफ', 'हॉफ'], ['de', 'डे']),
+  pat(0.5, undefined, ['half', 'haaf', 'haf', 'हाफ', 'हॉफ']),
+  pat(0.5, 'noMult', ['aadha', 'adha', 'aadhe', 'आधा', 'आधी', 'आधे', 'aadhi', 'adhi']),
+  { ...pat(1, undefined, CAME), generic: true },
+  { ...pat(1, undefined, ['came', 'come']), generic: true },
+  { ...pat(1, undefined, HAZRI), generic: true },
+].sort((a, b) => b.seq.length - a.seq.length);
+
+export interface StatusMatch {
+  days: Days;
+  end: number;
+  generic: boolean;
+}
+
+/** Attendance word or phrase at token i ("poora din", "nahi aaya", "dedh hazri", "chhutti"). */
+export function matchStatusAt(tokens: string[], i: number): StatusMatch | null {
+  // "1.5 hazri", "2 hazri", "1 din": a plain number of days
+  const first = tokens[i];
+  if (first !== undefined && /^\d+(\.\d+)?$/.test(first) && tokens[i + 1] !== undefined && (HAZRI_KEYS.has(K(tokens[i + 1]!)) || DIN_KEYS.has(K(tokens[i + 1]!)))) {
+    const v = Number(first);
+    if (v === 0.5 || v === 1 || v === 1.5 || v === 2) return { days: v, end: i + 2, generic: false };
+  }
+  for (const p of STATUS_PATTERNS) {
+    if (i + p.seq.length > tokens.length) continue;
+    let ok = true;
+    for (let j = 0; j < p.seq.length; j++) {
+      const t = tokens[i + j];
+      if (t === undefined || isBoundary(t) || !/^[a-z]/.test(t) || !p.seq[j]!.has(K(t))) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok) continue;
+    const end = i + p.seq.length;
+    if (p.guard === 'noMult') {
+      const nx = tokens[end];
+      if (isMultiplierToken(nx)) continue;
+      // "aadha ghanta", "dedh kilo": a quantity of something else
+      if (nx !== undefined && !isBoundary(nx) && UNIT_AFTER_NUMBER.has(K(nx)) && K(nx) !== K('din')) continue;
+    }
+    if (p.guard === 'aayaNahi') {
+      // "Raju aaya nahi" = absent, but "aaya nahi nahi poora din" / "aaya nahi aadha din" is a correction.
+      const nx = tokens[end];
+      if (nx !== undefined && !isBoundary(nx)) {
+        if (isNahiToken(nx)) continue;
+        if (matchStatusAt(tokens, end) || parseNumberAt(tokens, end)) continue;
+      }
+    }
+    return { days: p.days, end, generic: p.generic === true };
+  }
+  return null;
+}
+
+const ADVANCE_KW = ks([
+  'advance', 'advans', 'adwance', 'एडवांस', 'अडवांस', 'edvans', 'udhaar', 'udhar', 'uddhar', 'उधार', 'kharchi', 'kharcha', 'खर्ची', 'खर्चा',
+  'peshgi', 'adv', 'loan',
+]);
+const PAYMENT_KW = ks([
+  'payment', 'pement', 'paymant', 'पेमेंट', 'bhugtan', 'bhugtaan', 'भुगतान', 'paid', 'pay', 'salary', 'tankhwah', 'tankha',
+  'mazdoori', 'मज़दूरी', 'settle', 'settlement', 'chukaya', 'chukta',
+]);
+const WEAK_PAY = ks(['diya', 'diye', 'दिया', 'दिये', 'दिए', 'dediya', 'dediye']);
+const HISAAB = ks(['hisaab', 'hisab', 'हिसाब', 'payslip', 'slip', 'statement']);
+const SUMMARY = ks(['summary', 'summry', 'samari', 'समरी', 'saransh', 'सारांश', 'samary', 'sammary']);
+const KITNE = ks(['kitne', 'kitna', 'kitni', 'कितने']);
+const PERIOD_WEEK = ks(['hafte', 'hafta', 'haftey', 'हफ्ते', 'हफ़्ता', 'हफ्ता', 'week', 'weekly', 'saptah']);
+const PERIOD_TODAY = ks(['aaj', 'today', 'आज']);
+const PERIOD_ALL = ks(['poora', 'pura', 'poori', 'saara', 'sara', 'total', 'all', 'kul', 'overall', 'abtak', 'पूरा', 'सारा', 'टोटल', 'sabhi']);
+const EXCEPT_WORDS = ks(['except', 'chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'without', 'excluding', 'छोड़कर', 'अलावा', 'सिवाय', 'bas', 'sirf', 'केवल', 'बस']);
+const ALL_WORDS = ks(['sab', 'sabhi', 'saare', 'sare', 'sabko', 'everyone', 'everybody', 'all', 'baaki', 'baki', 'baakee', 'rest', 'सब', 'सभी', 'सारे', 'बाकी']);
+const ALL_SKIP = ks([
+  'log', 'logon', 'ne', 'bhi', 'aaj', 'ko', 'hain', 'hai', 'the', 'ho', 'today', 'are', 'were', 'is', 'ke', 'sab', 'sabhi', 'saare', 'mazdoor',
+  'mazdooron', 'sathi', 'wale', 'hum', 'kaam', 'pe', 'par', 'karne', 'लोग', 'लोगों', 'ने', 'भी', 'आज', 'हैं', 'है', 'थे', 'मज़दूर', 'kal', 'people',
+]);
+const UNIT_AFTER_NUMBER = ks([
+  'log', 'logon', 'aadmi', 'aadmiyon', 'admi', 'mazdoor', 'mazdooron', 'baje', 'bajke', 'ghante', 'ghanta', 'minute', 'minat', 'mins',
+  'tarikh', 'tareekh', 'taareekh', 'din', 'dino', 'hafte', 'mahine', 'mahina', 'saal', 'kilo', 'bori', 'trolley', 'truck', 'gaadi', 'bag',
+  'bags', 'people', 'men', 'workers', 'days', 'hours', 'hour', 'clock', 'mazdur', 'जन', 'लोग', 'बजे', 'दिन', 'घंटे', 'number', 'nambar',
+  'tarah', 'baar', 'bar', 'page', 'ghar', 'room', 'floor', 'tola', 'meter', 'feet',
+]);
+
+/** Ordinary function words: never names, never "unknown name" candidates. */
+const STOP = ks([
+  'ko', 'ka', 'ki', 'ke', 'ne', 'se', 'me', 'mein', 'men', 'mei', 'pe', 'par', 'per', 'hai', 'hain', 'hoon', 'ho', 'hu', 'tha', 'thi', 'the',
+  'hua', 'hui', 'hue', 'raha', 'rahe', 'rahi', 'gaya', 'gayi', 'gaye', 'kiya', 'kiye', 'kar', 'karo', 'kare', 'karna', 'karke', 'de', 'dena',
+  'aur', 'and', 'ya', 'or', 'bhi', 'bas', 'sirf', 'lekin', 'magar', 'aaj', 'kal', 'abhi', 'ab', 'yeh', 'ye', 'woh', 'wo', 'is', 'us', 'isko',
+  'usko', 'iske', 'uske', 'wala', 'wale', 'wali', 'log', 'logon', 'sab', 'sabhi', 'saath', 'tak', 'liye', 'lie', 'liya', 'kaam', 'kya', 'kyun',
+  'kab', 'kaun', 'kahan', 'kitna', 'kitne', 'kuch', 'koi', 'hum', 'main', 'mai', 'mera', 'meri', 'mere', 'tum', 'aap', 'apna', 'apni', 'unka',
+  'unki', 'unke', 'iska', 'iski', 'dono', 'teeno', 'bahut', 'zyada', 'jyada', 'thoda', 'thodi', 'bilkul', 'a', 'are', 'was', 'were', 'today',
+  'yesterday', 'tomorrow', 'of', 'on', 'at', 'in', 'for', 'with', 'by', 'please', 'pls', 'bhaiya', 'bhai', 'saheb', 'sahab', 'sir', 'madam',
+  'mazdoor', 'mazdooron', 'worker', 'workers', 'paise', 'paisa', 'rs', 'na', 'naa', 'wahi', 'jaise', 'jab', 'tab', 'agar', 'bhaiyya', 'saab',
+  'the', 'to', 'that', 'this', 'it', 'he', 'she', 'they', 'his', 'her', 'came', 'come', 'gone', 'went', 'ghar', 'site', 'wahan', 'yahan', 'jo',
+  'tha', 'rahega', 'rahenge', 'hoga', 'honge', 'kal', 'parso', 'phir', 'fir', 'aise', 'waise', 'sath', 'sang', 'mil', 'milega', 'kaise', 'kyunki',
+  'kyu', 'isliye', 'jaldi', 'dhire', 'din', 'raat', 'subah', 'dopahar',
+  'को', 'का', 'की', 'के', 'ने', 'से', 'में', 'पे', 'पर', 'है', 'हैं', 'था', 'थी', 'थे', 'हुआ', 'हुई', 'और', 'भी', 'बस', 'सिर्फ', 'लेकिन', 'आज',
+  'कल', 'अभी', 'अब', 'ये', 'वो', 'इस', 'उस', 'वाला', 'वाले', 'वाली', 'लोग', 'सब', 'सभी', 'साथ', 'तक', 'लिए', 'काम', 'क्या', 'कुछ', 'कोई',
+  'ही', 'तो', 'कर', 'किया', 'गया', 'गई', 'गये', 'रहा', 'रहे', 'रही',
+]);
+
+const ALL_NOT_GROUP = ks(['baaki', 'baki', 'rest', 'बाकी', 'baakee']);
+const IMPERATIVE_PREV = ks(['de', 'kar', 'le', 'bata', 'bhej', 'rakh', 'likh', 'dekh', 'ruk', 'sun']);
+const BALANCE = ks(['baaki', 'baki', 'dena', 'dene', 'bakaya', 'bacha', 'balance', 'hua']);
+
+const CUE_AND_MISC = ks(['matlab', 'sorry', 'actually', 'arre', 'arey', 'galti', 'mean', 'i', 'balki', 'no', 'wait', 'minute', 'ek', 'rupaye']);
+
+const KNOWN = new Set<string>();
+for (const s of [
+  STOP, ADVANCE_KW, PAYMENT_KW, WEAK_PAY, HISAAB, SUMMARY, KITNE, PERIOD_WEEK, PERIOD_TODAY, PERIOD_ALL, EXCEPT_WORDS, ALL_WORDS, ALL_SKIP,
+  UNIT_AFTER_NUMBER, CUE_AND_MISC,
+]) for (const w of s) KNOWN.add(w);
+for (const p of STATUS_PATTERNS) for (const set of p.seq) for (const w of set) KNOWN.add(w);
+
+function isKnownWord(token: string): boolean {
+  return KNOWN.has(K(token)) || isNumberToken(token) || isFiller(token) || isNahiToken(token) || isCameToken(token);
+}
+
+// ---------------------------------------------------------------------------
+// Parser state
+// ---------------------------------------------------------------------------
+
+type Subject =
+  | { t: 'w'; worker: Worker; score: number }
+  | { t: 'a'; heard: string; cands: Worker[] }
+  | { t: 'u'; heard: string };
+
+interface Slot {
+  type: 'att' | 'money';
+  subject: Subject | null;
+  days?: Days;
+  amount?: number;
+  kind: 'advance' | 'payment' | null;
+  weak: boolean;
+  sentence: number;
+  /** Token index where the value ended (used to attach dangling slots to a following name). */
+  endIdx: number;
+  corr?: { from: number; to: number; cue: string };
+}
+
+interface Pending {
+  subject: Subject;
+  exceptMode: boolean;
+  bound: boolean;
+  idx: number;
+}
+
+function subjectKey(s: Subject): string {
+  if (s.t === 'w') return 'w:' + s.worker.id;
+  if (s.t === 'a') return 'a:' + K(s.heard);
+  return 'u:' + K(s.heard);
+}
+
+function capitalise(s: string): string {
+  return s ? s[0]!.toUpperCase() + s.slice(1) : s;
+}
+
+function makeSubject(m: NameMatch): Subject {
+  if (m.candidates.length === 1) return { t: 'w', worker: m.candidates[0]!.worker, score: m.score };
+  return { t: 'a', heard: m.heard, cands: m.candidates.map((c) => c.worker) };
+}
+
+function periodOf(tokens: string[]): 'week' | 'today' | 'all' {
+  if (tokens.some((t) => PERIOD_WEEK.has(K(t)))) return 'week';
+  if (tokens.some((t) => PERIOD_TODAY.has(K(t)))) return 'today';
+  if (tokens.some((t) => PERIOD_ALL.has(K(t)))) return 'all';
+  return 'week';
+}
+
+// ---------------------------------------------------------------------------
+// parse()
+// ---------------------------------------------------------------------------
+
+export function parse(utterance: string, roster: Worker[]): ParseResult {
+  const tokens = tokenize(utterance).filter((t) => t !== RS && (isBoundary(t) || !isFiller(t)));
+  const normalized = tokens.filter((t) => !isBoundary(t)).join(' ');
+  const index = buildIndex(roster);
+  const nameOpts = { reserved: isKnownWord };
+  const used: boolean[] = tokens.map(() => false);
+  const mark = (a: number, b: number) => {
+    for (let x = a; x < b; x++) used[x] = true;
+  };
+  const empty = (confidence: number): ParseResult => ({ normalized, actions: [], ambiguities: [], unknownNames: [], confidence });
+  if (!tokens.some((t) => !isBoundary(t))) return empty(0);
+
+  // ---- Queries -----------------------------------------------------------
+  let hisIdx = tokens.findIndex((t) => HISAAB.has(K(t)));
+  if (hisIdx < 0 && tokens.some((t) => KITNE.has(K(t)))) hisIdx = tokens.findIndex((t) => BALANCE.has(K(t)));
+  if (hisIdx >= 0) {
+    const period = periodOf(tokens);
+    let found: NameMatch | null = null;
+    for (let i = 0; i < tokens.length && !found; i++) found = matchNameAt(tokens, i, index, nameOpts);
+    if (found) {
+      const query: Query =
+        found.candidates.length > 1
+          ? { kind: 'hisaab-ambiguous', heard: found.heard, candidateIds: found.candidates.map((c) => c.worker.id), period }
+          : { kind: 'hisaab', workerId: found.candidates[0]!.worker.id, period };
+      return { normalized, actions: [], ambiguities: [], unknownNames: [], query, confidence: found.score >= 0.95 ? 0.95 : 0.85 };
+    }
+    const unk = tokens.slice(0, hisIdx).find((t) => /^[a-z]{3,}$/.test(t) && !isKnownWord(t));
+    return { normalized, actions: [], ambiguities: [], unknownNames: unk ? [capitalise(unk)] : [], confidence: 0.3 };
+  }
+  if (
+    tokens.some((t) => SUMMARY.has(K(t))) ||
+    (tokens.some((t) => KITNE.has(K(t))) && tokens.some((t, i) => matchStatusAt(tokens, i)?.days === 1 && !isBoundary(t)))
+  ) {
+    return { normalized, actions: [], ambiguities: [], unknownNames: [], query: { kind: 'summary-today' }, confidence: 0.9 };
+  }
+
+  // ---- Entries -----------------------------------------------------------
+  const slots: Slot[] = [];
+  const unknownNames: string[] = [];
+  let sentence = 0;
+  let pending: Pending[] = [];
+  let corr: { cue: string } | null = null;
+  let pendingKind: 'advance' | 'payment' | null = null;
+  let pendingWeak = false;
+  let lastSubject: Subject | null = null;
+  let lastUnknown: { token: string; idx: number } | null = null;
+  let exceptMode = false;
+  let allFlag = false;
+  let sentAll = false;
+  let fuzzyHits = 0;
+  let lastStatusEnd = -10;
+  let lastStatusSlot: Slot | null = null;
+
+  const sentSlots = () => slots.filter((s) => s.sentence === sentence);
+  const lastSlotOfType = (type: Slot['type']): Slot | undefined => {
+    for (let x = slots.length - 1; x >= 0; x--) if (slots[x]!.type === type && slots[x]!.subject) return slots[x];
+    return undefined;
+  };
+  const findSlot = (subj: Subject, type: Slot['type']): Slot | undefined => {
+    const key = subjectKey(subj);
+    for (let x = slots.length - 1; x >= 0; x--) {
+      const s = slots[x]!;
+      if (s.type === type && s.subject && subjectKey(s.subject) === key) return s;
+    }
+    return undefined;
+  };
+  const noteUnknown = (heard: string) => {
+    const n = capitalise(heard);
+    if (!unknownNames.includes(n)) unknownNames.push(n);
+  };
+
+  const addAtt = (subj: Subject | null, days: Days, endIdx: number): Slot => {
+    if (subj) {
+      const ex = findSlot(subj, 'att');
+      if (ex) {
+        ex.days = days; // repeated mention without a cue: last one wins
+        ex.endIdx = endIdx;
+        return ex;
+      }
+    }
+    const s: Slot = { type: 'att', subject: subj, days, kind: null, weak: false, sentence, endIdx };
+    slots.push(s);
+    return s;
+  };
+  const addMoney = (subj: Subject | null, amount: number, endIdx: number): Slot => {
+    const s: Slot = { type: 'money', subject: subj, amount, kind: pendingKind, weak: pendingWeak, sentence, endIdx };
+    slots.push(s);
+    return s;
+  };
+  const applyCorr = (slot: Slot, value: number, cue: string) => {
+    const from = slot.type === 'att' ? slot.days! : slot.amount!;
+    if (slot.type === 'att') slot.days = value as Days;
+    else slot.amount = value;
+    const c = makeCorrection<number>(from, value, cue);
+    if (c) slot.corr = c;
+    if (slot.subject) lastSubject = slot.subject;
+  };
+
+  const endSentence = () => {
+    const mine = sentSlots();
+    // dangling amounts attach to the last subject of the sentence ("Pappu ki dedh hazri aur 300 advance")
+    // (only when a keyword said what it is; a bare number stays unattached)
+    const unboundPending = pending.filter((p) => !p.bound);
+    for (const s of mine) {
+      if (s.type !== 'money' || s.subject || s.corr) continue;
+      if (!s.kind && !s.weak) continue;
+      if (lastSubject) s.subject = lastSubject;
+      else if (unboundPending.length) s.subject = unboundPending[unboundPending.length - 1]!.subject;
+    }
+    // kinds
+    const money = mine.filter((s) => s.type === 'money');
+    money.forEach((s, ix) => {
+      if (s.kind) return;
+      if (s.weak) {
+        s.kind = 'payment';
+        return;
+      }
+      for (let b = ix - 1; b >= 0 && !s.kind; b--) s.kind = money[b]!.kind;
+      for (let f = ix + 1; f < money.length && !s.kind; f++) s.kind = money[f]!.kind;
+    });
+    // "sab aaye ... except Raju": unbound names after an except word are absent
+    if (sentAll) for (const p of pending) if (p.exceptMode && !p.bound) addAtt(p.subject, 0, p.idx + 1);
+    pending = [];
+    corr = null;
+    pendingKind = null;
+    pendingWeak = false;
+    lastSubject = null;
+    lastUnknown = null;
+    exceptMode = false;
+    sentAll = false;
+    lastStatusEnd = -10;
+    lastStatusSlot = null;
+    sentence++;
+  };
+
+  const onStatus = (days: Days, start: number, end: number) => {
+    if (corr) {
+      const cue = corr.cue;
+      corr = null;
+      if (pending.length) {
+        for (const p of pending) {
+          const ex = findSlot(p.subject, 'att');
+          if (ex) applyCorr(ex, days, cue);
+          else addAtt(p.subject, days, end);
+          p.bound = true;
+          lastSubject = p.subject;
+        }
+        pending = [];
+      } else {
+        const t = lastSlotOfType('att');
+        if (t) applyCorr(t, days, cue);
+      }
+      return;
+    }
+    if (pending.length) {
+      for (const p of pending) {
+        addAtt(p.subject, days, end);
+        p.bound = true;
+        lastSubject = p.subject;
+      }
+      pending = [];
+      lastUnknown = null;
+      return;
+    }
+    if (lastUnknown && lastUnknown.idx >= start - 2) {
+      noteUnknown(lastUnknown.token);
+      lastUnknown = null;
+      return;
+    }
+    addAtt(null, days, end);
+  };
+
+  const onAmount = (value: number, end: number) => {
+    if (corr) {
+      const cue = corr.cue;
+      corr = null;
+      if (pending.length) {
+        for (const p of pending) {
+          const ex = findSlot(p.subject, 'money');
+          if (ex) applyCorr(ex, value, cue);
+          else addMoney(p.subject, value, end);
+          p.bound = true;
+          lastSubject = p.subject;
+        }
+        pending = [];
+      } else {
+        const t = lastSlotOfType('money');
+        if (t) applyCorr(t, value, cue);
+        else addMoney(null, value, end);
+      }
+      pendingKind = null;
+      pendingWeak = false;
+      return;
+    }
+    if (pending.length) {
+      for (const p of pending) {
+        addMoney(p.subject, value, end);
+        p.bound = true;
+        lastSubject = p.subject;
+      }
+      pending = [];
+      lastUnknown = null;
+    } else if (lastUnknown && lastUnknown.idx >= end - 5 && tokens[lastUnknown.idx + 1] === 'ko') {
+      noteUnknown(lastUnknown.token);
+      lastUnknown = null;
+    } else {
+      addMoney(null, value, end);
+    }
+    pendingKind = null;
+    pendingWeak = false;
+  };
+
+  /** Does something that can carry a correction (status, amount, name) follow within a few tokens? */
+  const valueFollows = (from: number): boolean => {
+    let j = from;
+    for (let steps = 0; steps < 5 && j < tokens.length; steps++) {
+      const t = tokens[j]!;
+      if (t === HARD) return false;
+      if (t === SOFT) {
+        j++;
+        continue;
+      }
+      if (matchStatusAt(tokens, j) || parseNumberAt(tokens, j)) return true;
+      if (matchNameAt(tokens, j, index, nameOpts)) return true;
+      if (KNOWN.has(K(t))) {
+        j++;
+        continue;
+      }
+      return false;
+    }
+    return false;
+  };
+
+  const allWordAt = (i: number): number => {
+    // returns the end index when tokens[i..] says "everyone came", else -1
+    if (!ALL_WORDS.has(K(tokens[i]!))) return -1;
+    let j = i + 1;
+    for (let steps = 0; steps < 4 && j < tokens.length; steps++) {
+      const t = tokens[j]!;
+      if (t === SOFT) {
+        j++;
+        continue;
+      }
+      if (isBoundary(t)) return -1;
+      const st = matchStatusAt(tokens, j);
+      if (st && st.days === 1) return st.end;
+      if (ALL_SKIP.has(K(t)) || ALL_WORDS.has(K(t))) {
+        j++;
+        continue;
+      }
+      return -1;
+    }
+    return -1;
+  };
+
+  let i = 0;
+  while (i < tokens.length) {
+    const t = tokens[i]!;
+    if (t === HARD) {
+      endSentence();
+      i++;
+      continue;
+    }
+    if (t === SOFT) {
+      i++;
+      continue;
+    }
+
+    // everyone came
+    const allEnd = allWordAt(i);
+    if (allEnd >= 0 && pending.length >= 2 && !corr && !ALL_NOT_GROUP.has(K(t))) {
+      // "Vikram, Mohan, Ajay sab aaye": "sab" is those names, not the whole crew
+      mark(i, allEnd);
+      onStatus(1, i, allEnd);
+      lastStatusEnd = allEnd;
+      i = allEnd;
+      continue;
+    }
+    if (allEnd >= 0) {
+      allFlag = true;
+      sentAll = true;
+      mark(i, allEnd);
+      i = allEnd;
+      continue;
+    }
+
+    // attendance word or phrase
+    const st = matchStatusAt(tokens, i);
+    if (st) {
+      mark(i, st.end);
+      const redundant = !corr && pending.length === 0 && lastStatusEnd >= 0 && i - lastStatusEnd <= 1;
+      if (!redundant) {
+        onStatus(st.days, i, st.end);
+        lastStatusSlot = lastSlotOfType('att') ?? null;
+      }
+      if (redundant && !st.generic && lastStatusSlot && lastStatusSlot.days !== st.days) lastStatusSlot.days = st.days; // "aaya, aadha din"
+      lastStatusEnd = st.end;
+      i = st.end;
+      continue;
+    }
+
+    // self-correction cue
+    if (slots.length > 0 && !absentPhraseLength(tokens, i)) {
+      const cue = matchCue(tokens, i);
+      if (cue && valueFollows(cue.end)) {
+        mark(i, cue.end);
+        corr = { cue: cue.cue };
+        i = cue.end;
+        continue;
+      }
+      if (cue) {
+        mark(i, cue.end);
+        i = cue.end;
+        continue;
+      }
+    }
+
+    // amounts ("de do" / "kar do" is the verb, not the number 2)
+    const num = IMPERATIVE_PREV.has(K(tokens[i - 1] ?? '')) && K(t) === K('do') ? null : parseNumberAt(tokens, i);
+    if (num) {
+      mark(i, num.end);
+      const nextTok = tokens[num.end];
+      if (nextTok !== undefined && !isBoundary(nextTok) && UNIT_AFTER_NUMBER.has(K(nextTok))) {
+        mark(num.end, num.end + 1);
+        i = num.end + 1;
+        continue;
+      }
+      onAmount(num.value, num.end);
+      i = num.end;
+      continue;
+    }
+
+    // kind keywords
+    const key = K(t);
+    if (ADVANCE_KW.has(key) || PAYMENT_KW.has(key)) {
+      mark(i, i + 1);
+      const kind = ADVANCE_KW.has(key) ? 'advance' : 'payment';
+      let hit = false;
+      for (const s of sentSlots()) {
+        if (s.type === 'money' && s.kind === null) {
+          s.kind = kind;
+          hit = true;
+        }
+      }
+      if (!hit) pendingKind = kind;
+      i++;
+      continue;
+    }
+    if (WEAK_PAY.has(key)) {
+      mark(i, i + 1);
+      const target = [...sentSlots()].reverse().find((s) => s.type === 'money' && s.kind === null);
+      if (target) target.weak = true;
+      else pendingWeak = true;
+      i++;
+      continue;
+    }
+
+    // names
+    const nm = matchNameAt(tokens, i, index, nameOpts);
+    if (nm) {
+      mark(nm.start, nm.end);
+      if (nm.score < 0.95) fuzzyHits++;
+      const subject = makeSubject(nm);
+      lastUnknown = null;
+      // attach a dangling status or amount that came just before the name ("advance 500 Pappu ko", "aaya Suresh")
+      let attached = false;
+      for (const s of slots) {
+        if (s.sentence !== sentence || s.subject) continue;
+        if (s.type === 'money' && !s.kind && !s.weak) continue;
+        const limit = s.type === 'att' ? 2 : 4;
+        if (nm.start - s.endIdx <= limit && !tokens.slice(s.endIdx, nm.start).some(isBoundary)) {
+          s.subject = subject;
+          lastSubject = subject;
+          attached = true;
+        }
+      }
+      if (!attached) pending.push({ subject, exceptMode, bound: false, idx: nm.start });
+      i = nm.end;
+      continue;
+    }
+
+    if (EXCEPT_WORDS.has(key)) {
+      mark(i, i + 1);
+      exceptMode = true;
+      i++;
+      continue;
+    }
+
+    // unknown word: a possible unknown name, or a noun after "X ka" that cancels the pending name
+    if (/^[a-z]{3,}$/.test(t) && !isKnownWord(t)) {
+      const prev = tokens[i - 1];
+      const prevKey = prev ? K(prev) : '';
+      if ((prevKey === K('ka') || prevKey === K('ki') || prevKey === K('ke')) && pending.length && pending[pending.length - 1]!.idx === i - 2) {
+        pending.pop();
+      } else {
+        lastUnknown = { token: t, idx: i };
+      }
+    } else if (KNOWN.has(key)) {
+      mark(i, i + 1);
+    }
+    i++;
+  }
+  endSentence();
+
+  // ---- Build the result ---------------------------------------------------
+  const actions: Action[] = [];
+  const ambiguities: Ambiguity[] = [];
+  const attWorkers = new Set<string>();
+  const attAmbiguous = new Set<string>();
+  for (const s of slots) {
+    if (!s.subject) continue;
+    if (s.type === 'money' && !s.kind) continue;
+    if (s.subject.t === 'u') {
+      noteUnknown(s.subject.heard);
+      continue;
+    }
+    let action: Action;
+    if (s.type === 'att') {
+      const c = s.corr as Correction<Days> | undefined;
+      action = { kind: 'attendance', workerId: s.subject.t === 'w' ? s.subject.worker.id : '', days: s.days! };
+      if (c) action.correction = c;
+    } else {
+      const c = s.corr as Correction<number> | undefined;
+      action = { kind: s.kind!, workerId: s.subject.t === 'w' ? s.subject.worker.id : '', amount: s.amount! };
+      if (c) action.correction = c;
+    }
+    if (s.subject.t === 'w') {
+      actions.push(action);
+      if (s.type === 'att') attWorkers.add(s.subject.worker.id);
+    } else {
+      ambiguities.push({ heard: s.subject.heard, candidateIds: s.subject.cands.map((w) => w.id), pending: action });
+      if (s.type === 'att') for (const w of s.subject.cands) attAmbiguous.add(w.id);
+    }
+  }
+  if (allFlag) {
+    for (const w of roster) {
+      if (attWorkers.has(w.id) || attAmbiguous.has(w.id)) continue;
+      actions.push({ kind: 'attendance', workerId: w.id, days: 1, implicit: true });
+    }
+  }
+
+  // ---- Confidence ---------------------------------------------------------
+  const words = tokens.map((t, ix) => ({ t, ix })).filter((x) => !isBoundary(x.t));
+  const leftover = words.filter((x) => !used[x.ix] && !isKnownWord(x.t)).length;
+  let confidence: number;
+  if (!actions.length && !ambiguities.length) {
+    confidence = unknownNames.length ? 0.3 : 0.1;
+  } else {
+    confidence = 0.95 - 0.5 * (leftover / Math.max(1, words.length)) - 0.25 * unknownNames.length - 0.05 * ambiguities.length - Math.min(0.15, 0.05 * fuzzyHits);
+  }
+  confidence = Math.max(0.05, Math.min(0.99, Math.round(confidence * 100) / 100));
+
+  return { normalized, actions, ambiguities, unknownNames, confidence };
+}
+

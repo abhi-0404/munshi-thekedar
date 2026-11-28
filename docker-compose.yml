@@ -1,0 +1,13 @@
+services:
+  munshi:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional. Leave unset to run with no keys.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    volumes:
+      - munshi-data:/app/data
+    restart: unless-stopped
+volumes:
+  munshi-data:
