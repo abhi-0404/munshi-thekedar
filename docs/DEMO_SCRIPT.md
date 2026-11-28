@@ -1,0 +1,98 @@
+# Munshi demo video script (target 2:40, hard limit 3:00)
+
+Author: Abhishek Kumar. Upload to YouTube as public or unlisted. The round rules say 3 minutes or less, so aim for 2:40 and never go past 2:55.
+
+Every spoken line, button label and number below was checked against the app source (`src/web/components/*`, `src/shared/demo.ts`) and the real engine on 28 Nov 2026. Hindi read-backs are what the engine actually returns.
+
+## 0. Before you press record
+
+1. **Record on a Saturday.** The Hisaab tab "Is hafte" (week) means Monday to today, and the sample week is seeded for the five days before today. On a Saturday the week is complete. On any other day the numbers on screen will differ from this script, so read whatever is on screen and say that instead.
+2. Use Android Chrome (the app's mic needs Chrome speech) on the contractor phone. Open the live site or `http://<laptop-ip>:8080` from `docker compose up`. Allow the microphone when asked.
+3. Tap **Reset sample week** in the Demo panel (it says "Sample hafta wapas aa gaya" when done). Do this before every take, so today has no entries.
+4. The header must show the chips **Awaaz Chrome speech** and **Sarvam: key not set**. Leave the Sarvam key unset for the video.
+5. Second phone: WhatsApp open, number `+919800000002` is the sample worker's number on the Ramesh Kumar row. For the video, edit the Ramesh Kumar row in the **Crew** tab and set the field "WhatsApp number" to the second phone's real number (10 digits, 91 is added for you), then confirm "WhatsApp payslip" shows that number under its label.
+6. Screen recorder on the contractor phone (Android built-in recorder, with the device audio and the mic both on). Film the second phone with a third camera or screen-record it too, then cut it in.
+7. Noise: record on a real site or near one, with real background noise, but not so loud that Chrome returns "Kuch sunai nahi diya". Do a test line first. Keep the phone close, 20 to 30 cm.
+8. Close other apps. Turn on Do Not Disturb. Charge above 50%.
+9. Dictation part needs Wispr Flow installed on the phone or laptop. If the contractor phone does not have it, do that 15-second shot on a laptop browser with Wispr Flow, same app.
+
+## 1. Shot list
+
+Screen words in quotes are real labels from the app. "App says" lines are the Hindi read-back; the browser voice speaks them and they also show on screen.
+
+| Time | Shot | Say or do (exact) | On screen |
+|---|---|---|---|
+| 0:00 to 0:10 | Cold open, real site noise, a paper diary on a hand | Worker: "Saheb, maine chhe din kiye the." Santosh: "Diary mein paanch likha hai." | Diary page, no app yet |
+| 0:10 to 0:18 | App opens. Hold still on the header | Voiceover: "This is Munshi. A contractor speaks, every worker gets a payslip." | Title "Munshi", tagline "Bolo din, saaf hisaab", chips "Awaaz Chrome speech", "Sarvam: key not set". Tabs "Aaj", "Hisaab", "Crew" |
+| 0:18 to 0:30 | Tap the big mic ("Mic chalu karo, bolkar hazri lagao"). Status reads "Sun raha hoon..." | Santosh: "Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din." Tap the mic again to stop if it does not stop by itself | Words appear under "Aapki baat yahan dikhegi" as you speak |
+| 0:30 to 0:45 | Cards fill in. Hold 3 seconds so judges see them | App says: "आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?" Santosh: "Haan." (or tap "Haan, save") | 17 present cards, Raju shown absent, Suresh corrected to full day. Button "Haan, save". Then "Save ho gaya". Tap "Theek hai" |
+| 0:45 to 1:10 | Name question | Santosh: "Ramesh ko dedh hazaar advance diya." App says: "दो रमेश हैं। रमेश यादव या रमेश कुमार?" Santosh: "Kumar wala." App says: "रमेश कुमार, एक हज़ार पाँच सौ एडवांस। सही है?" Santosh: "Haan." | Two choice buttons: "Ramesh Yadav" and "Ramesh Kumar" with role and rate. Then the read-back and "Save ho gaya" |
+| 1:10 to 1:25 | Wispr Flow dictation into the same box | Dictate with Wispr Flow: "Pappu ki dedh hazri, aur Manoj aadha din." Tick the "Wispr Flow" toggle first, then tap "Send" (Enter also sends). App says: "पप्पू डेढ़ हाज़िरी, मनोज आधा दिन। सही है?" Santosh: "Haan." | Box labelled "Ya yahan likhein / Wispr Flow se bolein". Same cards appear. Voiceover: "Same engine whether I use the phone mic or Wispr Flow." |
+| 1:25 to 1:50 | Saturday hisaab | Santosh: "Ramesh Kumar ka hafte ka hisaab." The app jumps to the "Hisaab" tab and speaks the total | Saturday numbers: App says: "साढ़े छह दिन, सात सौ रोज़, चार हज़ार पाँच सौ पचास। एडवांस एक हज़ार पाँच सौ कटा। देना है तीन हज़ार पचास।" Screen rows: "Din" 6.5, "Roz (rate)" Rs 700, "Kul kamai (gross)" Rs 4,550, "Advance kata" Rs 1,500, then "Dena hai" Rs 3,050. Buttons: "Bolkar sunao", "WhatsApp payslip", "Copy" |
+| 1:50 to 2:05 | WhatsApp payslip | Tap "WhatsApp payslip". Cut to the second phone: message arrives. Worker: "Haan saheb, hisaab saaf hai." | Payslip starts "Munshi hisaab", lists each day with the quoted spoken line (and "Kul din: 6.5"), ends "Dena hai: Rs 3,050" and "Munshi se bheja gaya" |
+| 2:05 to 2:20 | Proof | Voiceover: "822 tests pass. On 99 and 42 fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 822 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
+| 2:20 to 2:35 | Business | Voiceover: "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor." | Deck slide 8 or 9 for the table, plain text |
+| 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
+
+Total 2:40. If a take runs long, cut the Wispr Flow shot to the first 8 seconds, or drop the business shot to one sentence. Do not cut the name question, it is the best proof that the app asks instead of guessing.
+
+## 2. Numbers on screen (what to expect)
+
+- Sample week for Ramesh Kumar (Rs 700 a day): 5.5 days over Monday to Friday, Rs 3,850 earned.
+- If you record on a Saturday and save the "sab aaye" line first, Ramesh Kumar gets one more day today: 6.5 days, Rs 4,550 earned, Rs 1,500 advance, **Dena hai Rs 3,050** (engine output above).
+- If you say the Hisaab line before saving today's attendance, you get 5.5 days, Rs 3,850, advance Rs 1,500, Dena hai Rs 2,350. Either is correct. Say what the screen says.
+
+## 3. Recording tips
+
+- Android Chrome, microphone allowed for the site. Speech recognition is Chrome's hi-IN. Speak at normal speed with short pauses. Say numbers as words ("dedh hazaar", not "1500"), as in the script.
+- When a line is misheard, say "Nahi" or tap "Nahi" and say it again. Keep that in if it happens: it shows the haan gate working. Do not keep more than one retry per take.
+- The name question can be answered by voice ("Kumar wala") or by tapping the "Ramesh Kumar" button. Voice is better on camera.
+- Record each shot twice, in the same session, so the mic permission, the date and the reset state do not change between shots.
+- Keep the app at the "Aaj" tab for steps 3 to 6. It jumps to "Hisaab" by itself on a hisaab line.
+- The video is judged by ear as well as by eye: speak your own lines loud and clear, and the app's Hindi voice will come through the phone speaker. If the app voice is too quiet on the recording, raise the media volume to maximum.
+- Keep voiceover in plain Hindi-English mix, short sentences, no jargon. No music over speech.
+- Subtitles: add English subtitles for the Hinglish lines. Judges may not follow all of it.
+- Do not show or claim real customers. Say "sample crew" at least once. The 18 workers and their rates are illustrative.
+- Export 1080p, check the length is under 3:00, then upload as public or unlisted and test the link logged out.
+
+## 4. Fallback if live speech misbehaves
+
+Chrome speech can be flaky with noise, Bluetooth headsets or a first-time permission prompt. The Demo panel (heading "Demo", sub-line "no mic? try a sample line") has four buttons that run the exact same pipeline, text in, cards, read-back, haan, save:
+
+| Button label | Text it sends | When to use |
+|---|---|---|
+| Sab aaye, Suresh correction | "Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din." | Replaces the 0:18 shot |
+| Ramesh advance (kaun sa?) | "Ramesh ko dedh hazaar advance diya." | Replaces the 0:45 shot. The question and the two buttons appear as normal |
+| Wispr Flow style line | "Pappu ki dedh hazri, aur Manoj aadha din." | Replaces the 1:10 shot if Wispr Flow is not available |
+| Hisaab | "Ramesh Kumar ka hafte ka hisaab." | Replaces the 1:25 shot |
+
+How to use the fallback:
+
+1. Tap the chip. The line runs through the same engine and the read-back appears.
+2. Tap "Haan, save" (or say "Haan" if the mic works for short replies).
+3. For the Ramesh chip, tap the "Ramesh Kumar" button, or say "Kumar wala".
+4. You can mix: speak the first line live, then use chips for the rest.
+
+Be upfront in the voiceover if you use chips: "Mic is noisy here, so I am using the demo buttons. It is the same pipeline." Never pass chip input off as live speech.
+
+If the mic works but a line is misheard twice, type or paste it into the box and tap "Send". The input source is then recorded as typed or Wispr Flow, not speech.
+
+## 5. Voiceover lines in one place
+
+1. "This is Munshi. A contractor speaks, every worker gets a payslip."
+2. "Same engine whether I use the phone mic or Wispr Flow."
+3. "It asked which Ramesh instead of guessing. Nothing is saved until I say haan."
+4. "The payslip quotes what was said each day, so Saturday has no argument."
+5. "822 tests pass. On fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up."
+6. "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor."
+7. "Munshi. Bolo din, saaf hisaab."
+
+## 6. Checklist before upload
+
+- [ ] Under 3:00, and the first 10 seconds show the problem (diary, the Saturday argument).
+- [ ] Chip "Sarvam: key not set" is visible at least once.
+- [ ] The name question and the haan gate are both shown.
+- [ ] The WhatsApp payslip is shown arriving on a second phone.
+- [ ] Test count and accuracy lines match the deck (822 tests, 372 corpus, about 93% held-out, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
+- [ ] No claim of real customers, no paid users, no AI credits in the description. Author: Abhishek Kumar.
+- [ ] Link opens while logged out. Keep it public until 2 Dec.
