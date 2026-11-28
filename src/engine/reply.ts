@@ -9,7 +9,7 @@ const ks = (words: string[]): Set<string> => new Set(words.map(K));
 
 const YES = ks([
   'haan', 'haa', 'han', 'ha', 'hanji', 'ji', 'jee', 'sahi', 'theek', 'thik', 'ok', 'okay', 'yes', 'yeah', 'yep', 'yup', 'bilkul', 'pakka',
-  'done', 'correct', 'right', 'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक', 'हाँजी', 'save', 'confirm', 'sure',
+  'done', 'correct', 'right', 'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक', 'हाँजी', 'save', 'confirm', 'sure', 'oke', 'ओके',
 ]);
 const NO = ks(['nahi', 'nahin', 'nahee', 'na', 'naa', 'no', 'nope', 'galat', 'wrong', 'mat', 'cancel', 'नहीं', 'नही', 'गलत', 'nai']);
 const NEUTRAL = ks(['hai', 'hain', 'to', 'toh', 'um', 'umm', 'uh', 'uhh', 'hmm', 'acha', 'achha', 'accha', 'so', 'the', 'bhi', 'ye', 'yeh', 'wo', 'woh', 'bas', 'kar', 'karo', 'do', 'दो']);
@@ -28,11 +28,23 @@ export function parseReply(text: string, candidates: Worker[]): Reply {
   if (candidates.length > 0) {
     const index = buildIndex(candidates);
     const reserved = (t: string) => YES.has(K(t)) || NO.has(K(t)) || NEUTRAL.has(K(t));
+    // Every candidate that is named, and whether it was rejected ("Yadav nahi, Kumar wala").
+    const named = new Map<string, boolean>();
     for (let i = 0; i < tokens.length; i++) {
       const m = matchNameAt(tokens, i, index, { reserved });
-      if (m && m.candidates.length === 1) return { kind: 'choice', workerId: m.candidates[0]!.worker.id };
-      if (m) i = m.end - 1;
+      if (!m) continue;
+      if (m.candidates.length === 1) {
+        const id = m.candidates[0]!.worker.id;
+        const next = tokens[m.end];
+        const negated = next !== undefined && NO.has(K(next));
+        named.set(id, (named.get(id) ?? false) || negated);
+      }
+      i = m.end - 1;
     }
+    const chosen = [...named].filter(([, negated]) => !negated).map(([id]) => id);
+    if (chosen.length === 1) return { kind: 'choice', workerId: chosen[0]! };
+    // Two or more named and none rejected: our own question echoed back ("Ramesh Yadav ya Ramesh Kumar")
+    if (chosen.length > 1) return { kind: 'unclear' };
     // "pehla wala" / "dusra"
     for (const [pos, set] of ORDINALS) {
       if (tokens.some((t) => set.has(K(t))) && candidates[pos]) return { kind: 'choice', workerId: candidates[pos]!.id };

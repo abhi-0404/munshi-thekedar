@@ -371,3 +371,157 @@ describe('result shape', () => {
     expect(parse('Suresh aaya', []).actions).toEqual([]);
   });
 });
+
+describe('review fixes: "everyone came" variants and exceptions after the name', () => {
+  const absentOf = (text: string): string[] =>
+    parse(text, R).actions.filter((a) => a.kind === 'attendance' && a.days === 0).map((a) => a.workerId);
+  const presentImplicit = (text: string): string[] => implicit(text).map((a) => a.workerId);
+
+  it.each([
+    'राजू को छोड़कर सब आए',
+    'राजू के अलावा सब आए',
+    'सब आए राजू को छोड़कर',
+    'sab aaye Raju ke alawa',
+    'Raju ko chhodkar sab aaye',
+    'Raju ko chodkar sab aaye',
+    'sab present Raju ke alaawa',
+    'sab aaye Raju ke siwaye',
+    'sab aaye Raju ke bina',
+    'राजू के सिवाय सब आए',
+    'राजू के बिना सब आए',
+  ])('the name before an exception word is absent, the rest present: %s', (text) => {
+    expect(explicit(text)).toEqual([{ kind: 'attendance', workerId: 'w04', days: 0 }]);
+    const imp = presentImplicit(text);
+    expect(imp).toHaveLength(17);
+    expect(imp).not.toContain('w04');
+  });
+
+  it('two excepted names', () => {
+    expect(absentOf('Raju aur Mohan ko chhodkar sab aaye').sort()).toEqual(['w04', 'w09']);
+    expect(presentImplicit('Raju aur Mohan ko chhodkar sab aaye')).toHaveLength(16);
+  });
+
+  it.each(['सब आ गए', 'Sab aa gaye', 'sab aa gaya', 'sab aa gae', 'sab aa gye', 'सब प्रेजेंट', 'sab prejent', 'sab prezent'])('everyone came: %s', (text) => {
+    expect(explicit(text)).toEqual([]);
+    expect(presentImplicit(text)).toHaveLength(18);
+  });
+
+  it('"sab aa gaye bas Raju nahi aaya" is Raju absent and 17 present', () => {
+    expect(explicit('sab aa gaye bas Raju nahi aaya')).toEqual([{ kind: 'attendance', workerId: 'w04', days: 0 }]);
+    expect(presentImplicit('sab aa gaye bas Raju nahi aaya')).toHaveLength(17);
+  });
+
+  it('everyone came plus an individual exception or day count', () => {
+    expect(explicit('सब आ गए, कमला नहीं आई')).toEqual([{ kind: 'attendance', workerId: 'w08', days: 0 }]);
+    expect(presentImplicit('सब आ गए, कमला नहीं आई')).toHaveLength(17);
+    expect(explicit('sab aa gaye, Pappu aadha din')).toEqual([{ kind: 'attendance', workerId: 'w05', days: 0.5 }]);
+  });
+
+  it('an explicit list followed by sab aaye is still only those names', () => {
+    expect(parse('Vikram, Mohan, Ajay sab aaye', R).actions).toEqual([
+      { kind: 'attendance', workerId: 'w11', days: 1 },
+      { kind: 'attendance', workerId: 'w09', days: 1 },
+      { kind: 'attendance', workerId: 'w12', days: 1 },
+    ]);
+  });
+
+  it('an except word before the names still works', () => {
+    expect(explicit('sab aaye except Raju')).toEqual([{ kind: 'attendance', workerId: 'w04', days: 0 }]);
+    expect(explicit('sab aaye bina Raju ke')).toEqual([{ kind: 'attendance', workerId: 'w04', days: 0 }]);
+  });
+});
+
+describe('review fixes: "aa gaye" and "prejent" as the present verb', () => {
+  it.each([
+    ['Raju aa gaya', 'w04'],
+    ['Sunita aa gayi', 'w07'],
+    ['राजू आ गया', 'w04'],
+    ['Pappu aa gaye', 'w05'],
+    ['Raju prejent', 'w04'],
+    ['Raju prezent', 'w04'],
+    ['राजू प्रेजेंट', 'w04'],
+  ])('%s', (text, id) => {
+    expect(parse(text, R).actions).toEqual([{ kind: 'attendance', workerId: id, days: 1 }]);
+  });
+
+  it('two names then "aa gaye"', () => {
+    expect(parse('Raju aur Pappu aa gaye', R).actions).toEqual([
+      { kind: 'attendance', workerId: 'w04', days: 1 },
+      { kind: 'attendance', workerId: 'w05', days: 1 },
+    ]);
+  });
+
+  it('"nahi aa gaya" stays absent and a mixed list keeps each status', () => {
+    expect(parse('Raju nahi aa gaya', R).actions).toEqual([{ kind: 'attendance', workerId: 'w04', days: 0 }]);
+    expect(parse('अजय आ गया, मोहन नहीं आया', R).actions).toEqual([
+      { kind: 'attendance', workerId: 'w12', days: 1 },
+      { kind: 'attendance', workerId: 'w09', days: 0 },
+    ]);
+  });
+});
+
+describe('review fixes: amounts are whole rupees', () => {
+  it.each([
+    ['Pappu ko 99.50 advance', 'w05', 100],
+    ['Pappu ko 99.4 advance', 'w05', 99],
+    ['Manoj ko 250.40 advance', 'w06', 250],
+    ['Pappu ko 1200.5 advance', 'w05', 1201],
+    ['Pappu ko 500 advance', 'w05', 500],
+    ['पप्पू को 99.50 एडवांस', 'w05', 100],
+  ])('%s -> %d', (text, id, amount) => {
+    expect(parse(text, R).actions).toEqual([{ kind: 'advance', workerId: id, amount }]);
+  });
+
+  it('a payment is rounded too', () => {
+    expect(parse('Suresh ko 1200.5 payment', R).actions).toEqual([{ kind: 'payment', workerId: 'w03', amount: 1201 }]);
+  });
+
+  it('a correction rounds both the old and the new amount', () => {
+    const [a] = parse('Pappu ko 500 advance, matlab 450.75', R).actions;
+    expect(a).toMatchObject({ kind: 'advance', workerId: 'w05', amount: 451, correction: { from: 500, to: 451 } });
+    const [b] = parse('Pappu ko 99.5 advance, nahi nahi 150.2', R).actions;
+    expect(b).toMatchObject({ kind: 'advance', amount: 150, correction: { from: 100, to: 150 } });
+  });
+});
+
+describe('review fixes: English day counts', () => {
+  it('"Pappu one and a half days, Manoj half day"', () => {
+    expect(parse('Pappu one and a half days, Manoj half day', R).actions).toEqual([
+      { kind: 'attendance', workerId: 'w05', days: 1.5 },
+      { kind: 'attendance', workerId: 'w06', days: 0.5 },
+    ]);
+  });
+
+  it.each([
+    ['Pappu one and a half days', 1.5],
+    ['Pappu one and a half day', 1.5],
+    ['Pappu one and a half shift', 1.5],
+    ['Pappu one and half days', 1.5],
+    ['Pappu 1 and a half days', 1.5],
+    ['Pappu 1.5 days', 1.5],
+    ['Pappu one day', 1],
+    ['Pappu one shift', 1],
+    ['Pappu two days', 2],
+    ['Pappu 2 days', 2],
+    ['Pappu two shifts', 2],
+    ['Pappu full day', 1],
+    ['Pappu half day', 0.5],
+    ['Pappu half shift', 0.5],
+  ])('%s -> %d', (text, days) => {
+    expect(parse(text, R).actions).toEqual([{ kind: 'attendance', workerId: 'w05', days }]);
+  });
+
+  it('a list of English day counts', () => {
+    expect(parse('Pappu one day, Manoj two days, Suresh full day, Raju half day', R).actions).toEqual([
+      { kind: 'attendance', workerId: 'w05', days: 1 },
+      { kind: 'attendance', workerId: 'w06', days: 2 },
+      { kind: 'attendance', workerId: 'w03', days: 1 },
+      { kind: 'attendance', workerId: 'w04', days: 0.5 },
+    ]);
+  });
+
+  it('"two days ago" is not a day count', () => {
+    expect(parse('Pappu two days ago nahi aaya tha kya', R).actions.filter((a) => a.kind === 'attendance' && a.days === 2)).toEqual([]);
+    expect(parse('do din ka kaam hai', R).actions).toEqual([]);
+  });
+});

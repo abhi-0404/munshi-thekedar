@@ -9985,5 +9985,2152 @@
    "actions": [],
    "ambiguities": []
   }
+ },
+ {
+  "id": "c373",
+  "text": "राजू को छोड़कर सब आए",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c374",
+  "text": "राजू के अलावा सब आए",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c375",
+  "text": "सब आए राजू को छोड़कर",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c376",
+  "text": "सब आ गए",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c377",
+  "text": "Sab aa gaye",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c378",
+  "text": "sab aa gaye bas Raju nahi aaya",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c379",
+  "text": "सब प्रेजेंट",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c380",
+  "text": "sab present Raju ke alawa",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c381",
+  "text": "Mohan ko chhodkar sab aaye",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c382",
+  "text": "sab aaye Suresh ke bina",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c383",
+  "text": "Raju aur Mohan ko chhodkar sab aaye",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c384",
+  "text": "Vikram, Mohan, Ajay sab aaye",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c385",
+  "text": "सब आ गए, कमला नहीं आई",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c386",
+  "text": "sab aa gaye Pappu ko 500 advance",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w05",
+     "amount": 500
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c387",
+  "text": "Everyone is present except Raju",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c388",
+  "text": "sab aa gaye, Pappu aadha din",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 0.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c389",
+  "text": "Raju aur Pappu aa gaye",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c390",
+  "text": "Sunita aa gayi",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c391",
+  "text": "Ajay prejent, Deepak prezent",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c392",
+  "text": "अजय आ गया, मोहन नहीं आया",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c393",
+  "text": "Pappu ko 99.50 advance",
+  "script": "latin",
+  "category": "advance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w05",
+     "amount": 100
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c394",
+  "text": "Manoj ko 250.40 advance",
+  "script": "latin",
+  "category": "advance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w06",
+     "amount": 250
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c395",
+  "text": "Pappu ko 500 advance, matlab 450.75",
+  "script": "latin",
+  "category": "correction",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w05",
+     "amount": 451,
+     "correction": {
+      "from": 500,
+      "to": 451
+     }
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c396",
+  "text": "Suresh ko 1200.5 payment",
+  "script": "latin",
+  "category": "payment",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w03",
+     "amount": 1201
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c397",
+  "text": "Pappu one and a half days, Manoj half day",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c398",
+  "text": "Pappu one day, Manoj two days",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 2
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c399",
+  "text": "Suresh full day, Raju half day",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c400",
+  "text": "Raju one and a half shift",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c401",
+  "text": "Sunita two days",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 2
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c402",
+  "text": "Kamla one and a half day, Mohan one day",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c403",
+  "text": "Vikram two days and Ajay half day",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 2
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c404",
+  "text": "Deepak 1 and a half days",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "D",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c406",
+  "text": "Raju ko 99.50 rupaye ka saaman chahiye",
+  "script": "latin",
+  "category": "negative",
+  "batch": "D",
+  "expected": {
+   "actions": [],
+   "ambiguities": []
+  }
  }
 ]

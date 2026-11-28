@@ -18,12 +18,13 @@ const ks = (words: string[]): Set<string> => new Set(words.map(K));
 const NAHI = ['nahi', 'nahin', 'nahee', 'नहीं', 'नही', 'na', 'naa'];
 const CAME = [
   'aaya', 'aaye', 'aayi', 'aya', 'aye', 'ayi', 'आया', 'आये', 'आए', 'आई', 'aayee', 'hazir', 'haazir', 'हाज़िर', 'हाजिर', 'present',
-  'aata', 'aate', 'aati',
+  'aata', 'aate', 'aati', 'prejent', 'prezent', 'प्रेजेंट', 'प्रेज़ेंट',
 ];
+const GAYE = ['gaye', 'gaya', 'gayi', 'gae', 'gai', 'gye', 'गए', 'गये', 'गया', 'गई'];
 const HAZRI = [
   'hazri', 'hazari', 'hajri', 'hajiri', 'hazeri', 'hazree', 'haazri', 'haziri', 'hazaree', 'हाज़री', 'हाजिरी', 'हाज़िरी', 'हाजरी', 'hazri',
 ];
-const DIN = ['din', 'दिन', 'day', 'days'];
+const DIN = ['din', 'दिन', 'day', 'days', 'shift', 'shifts'];
 const POORA = ['poora', 'pura', 'poori', 'puri', 'पूरा', 'पुरा', 'पूरी', 'puraa'];
 
 const HAZRI_KEYS = ks(HAZRI);
@@ -42,6 +43,7 @@ function pat(days: Days, guard: StatusPattern['guard'], ...elems: Array<string |
 }
 
 const STATUS_PATTERNS: StatusPattern[] = [
+  pat(0, undefined, NAHI, ['aa', 'आ'], GAYE),
   pat(0, undefined, NAHI, CAME),
   pat(0, 'aayaNahi', CAME, ['hi', 'ही'], NAHI),
   pat(0, 'aayaNahi', CAME, NAHI),
@@ -70,6 +72,7 @@ const STATUS_PATTERNS: StatusPattern[] = [
   pat(0.5, undefined, ['half', 'haaf', 'haf', 'हाफ', 'हॉफ'], ['de', 'डे']),
   pat(0.5, undefined, ['half', 'haaf', 'haf', 'हाफ', 'हॉफ']),
   pat(0.5, 'noMult', ['aadha', 'adha', 'aadhe', 'आधा', 'आधी', 'आधे', 'aadhi', 'adhi']),
+  { ...pat(1, undefined, ['aa', 'आ'], GAYE), generic: true },
   { ...pat(1, undefined, CAME), generic: true },
   { ...pat(1, undefined, ['came', 'come']), generic: true },
   { ...pat(1, undefined, HAZRI), generic: true },
@@ -81,8 +84,32 @@ export interface StatusMatch {
   generic: boolean;
 }
 
+const EN_DAY_WORDS = new Set(['day', 'days', 'shift', 'shifts']);
+
+/** English dictation: "one and a half days", "1 and a half day", "one day", "two days" (not "two days ago"). */
+function englishDaysAt(tokens: string[], i: number): StatusMatch | null {
+  const n = tokens[i];
+  const base = n === 'one' || n === '1' ? 1 : n === 'two' || n === '2' ? 2 : 0;
+  if (!base) return null;
+  let j = i + 1;
+  let days: Days = base === 1 ? 1 : 2;
+  if (base === 1 && tokens[j] === 'and') {
+    let k = j + 1;
+    if (tokens[k] === 'a') k++;
+    if (tokens[k] !== 'half') return null;
+    days = 1.5;
+    j = k + 1;
+  }
+  const d = tokens[j];
+  if (d === undefined || !EN_DAY_WORDS.has(d)) return null;
+  if (tokens[j + 1] === 'ago') return null;
+  return { days, end: j + 1, generic: false };
+}
+
 /** Attendance word or phrase at token i ("poora din", "nahi aaya", "dedh hazri", "chhutti"). */
 export function matchStatusAt(tokens: string[], i: number): StatusMatch | null {
+  const en = englishDaysAt(tokens, i);
+  if (en) return en;
   // "1.5 hazri", "2 hazri", "1 din": a plain number of days
   const first = tokens[i];
   if (first !== undefined && /^\d+(\.\d+)?$/.test(first) && tokens[i + 1] !== undefined && (HAZRI_KEYS.has(K(tokens[i + 1]!)) || DIN_KEYS.has(K(tokens[i + 1]!)))) {
@@ -136,6 +163,8 @@ const PERIOD_WEEK = ks(['hafte', 'hafta', 'haftey', 'हफ्ते', 'हफ�
 const PERIOD_TODAY = ks(['aaj', 'today', 'आज']);
 const PERIOD_ALL = ks(['poora', 'pura', 'poori', 'saara', 'sara', 'total', 'all', 'kul', 'overall', 'abtak', 'पूरा', 'सारा', 'टोटल', 'sabhi']);
 const EXCEPT_WORDS = ks(['except', 'chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'without', 'excluding', 'छोड़कर', 'अलावा', 'सिवाय', 'bas', 'sirf', 'केवल', 'बस']);
+/** After a name: "Raju ko chhodkar sab aaye", "Raju ke alawa sab aaye". The names before it are the exceptions. */
+const POST_EXCEPT = ks(['chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'छोड़कर', 'अलावा', 'सिवाय', 'बिना']);
 const ALL_WORDS = ks(['sab', 'sabhi', 'saare', 'sare', 'sabko', 'everyone', 'everybody', 'all', 'baaki', 'baki', 'baakee', 'rest', 'सब', 'सभी', 'सारे', 'बाकी']);
 const ALL_SKIP = ks([
   'log', 'logon', 'ne', 'bhi', 'aaj', 'ko', 'hain', 'hai', 'the', 'ho', 'today', 'are', 'were', 'is', 'ke', 'sab', 'sabhi', 'saare', 'mazdoor',
@@ -410,7 +439,8 @@ export function parse(utterance: string, roster: Worker[]): ParseResult {
     addAtt(null, days, end);
   };
 
-  const onAmount = (value: number, end: number) => {
+  const onAmount = (rawValue: number, end: number) => {
+    const value = Math.round(rawValue); // whole rupees: the server only accepts integers
     if (corr) {
       const cue = corr.cue;
       corr = null;
@@ -508,7 +538,7 @@ export function parse(utterance: string, roster: Worker[]): ParseResult {
 
     // everyone came
     const allEnd = allWordAt(i);
-    if (allEnd >= 0 && pending.length >= 2 && !corr && !ALL_NOT_GROUP.has(K(t))) {
+    if (allEnd >= 0 && pending.length >= 2 && !corr && !ALL_NOT_GROUP.has(K(t)) && !pending.some((p) => p.exceptMode)) {
       // "Vikram, Mohan, Ajay sab aaye": "sab" is those names, not the whole crew
       mark(i, allEnd);
       onStatus(1, i, allEnd);
@@ -621,7 +651,15 @@ export function parse(utterance: string, roster: Worker[]): ParseResult {
 
     if (EXCEPT_WORDS.has(key)) {
       mark(i, i + 1);
-      exceptMode = true;
+      // "Raju ko chhodkar sab aaye": no name follows, so the names just before are the exceptions
+      let nextName = false;
+      if (POST_EXCEPT.has(key)) {
+        let j = i + 1;
+        while (j < tokens.length && j <= i + 3 && (tokens[j] === SOFT || K(tokens[j]!) === K('ko') || K(tokens[j]!) === K('ke'))) j++;
+        nextName = j < tokens.length && !isBoundary(tokens[j]!) && matchNameAt(tokens, j, index, nameOpts) !== null;
+        if (!nextName) for (const p of pending) if (!p.bound) p.exceptMode = true;
+      }
+      if (!POST_EXCEPT.has(key) || nextName) exceptMode = true;
       i++;
       continue;
     }

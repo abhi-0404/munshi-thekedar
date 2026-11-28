@@ -71,3 +71,26 @@ describe('parseReply: unclear', () => {
     expect(parseReply('Ramesh', RAMESHES)).toEqual({ kind: 'unclear' });
   });
 });
+
+describe('parseReply: a negated name is not the choice', () => {
+  it.each(['Yadav nahi, Kumar wala', 'Yadav nahi Kumar wala', 'यादव नहीं कुमार', 'Yadav nahi Kumar', 'Ramesh Yadav nahi, Ramesh Kumar'])('%s -> Ramesh Kumar', (text) => {
+    expect(parseReply(text, RAMESHES)).toEqual({ kind: 'choice', workerId: KUMAR!.id });
+  });
+
+  it.each(['Kumar nahi, Yadav wala', 'कुमार नहीं यादव'])('%s -> Ramesh Yadav', (text) => {
+    expect(parseReply(text, RAMESHES)).toEqual({ kind: 'choice', workerId: YADAV!.id });
+  });
+
+  it('a lone rejected name is a no', () => {
+    expect(parseReply('Yadav nahi', RAMESHES)).toEqual({ kind: 'no' });
+  });
+
+  it.each(['रमेश यादव या रमेश कुमार', 'Ramesh Yadav ya Ramesh Kumar', 'Yadav ya Kumar'])('both named and none rejected is unclear: %s', (text) => {
+    expect(parseReply(text, RAMESHES)).toEqual({ kind: 'unclear' });
+  });
+
+  it.each(['oke', 'ओके', 'Oke'])('%s is a yes', (text) => {
+    expect(parseReply(text, RAMESHES)).toEqual({ kind: 'yes' });
+    expect(parseReply(text, [])).toEqual({ kind: 'yes' });
+  });
+});
