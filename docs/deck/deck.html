@@ -202,22 +202,22 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
 <!-- 6. Proof -->
 <section class="slide">
   <p class="kicker">Proof</p>
-  <h2>822 tests pass. The honest accuracy figure is about 93%.</h2>
+  <h2>964 tests pass. The honest accuracy figure is about 93%.</h2>
   <div class="cols">
     <div class="col" style="flex:0.8">
       <div class="card green" style="margin-bottom:12px">
-        <div class="big-num">822</div>
-        <p class="small" style="margin:4px 0 0 0">tests passing in 17 files (engine, corpus, server API, voice session). About 6,600 lines of app and server code and 2,600 lines of tests.</p>
+        <div class="big-num">964</div>
+        <p class="small" style="margin:4px 0 0 0">tests passing: 947 unit and API tests (engine, corpus, server, voice session) plus 17 Playwright browser tests on phone and desktop. About 6,600 lines of app and server code and 2,600 lines of tests.</p>
       </div>
       <div class="card blue">
-        <div class="big-num" style="color:#1d4ed8">372</div>
+        <div class="big-num" style="color:#1d4ed8">405</div>
         <p class="small" style="margin:4px 0 0 0">Hinglish utterances in the corpus, across 10 categories: attendance, advance, payment, correction, ambiguity, misspelling, noisy, negative, query, "sab aaye".</p>
       </div>
     </div>
     <div class="col" style="flex:1.2">
       <table>
         <tr><th>Measure</th><th>Result</th></tr>
-        <tr><td>Whole corpus, exact match</td><td>372 / 372. This is a development set: the parser was tuned on it, so 100% overstates.</td></tr>
+        <tr><td>Whole corpus, exact match</td><td>405 / 405. This is a development set: the parser was tuned on it, so 100% overstates.</td></tr>
         <tr><td>Held-out batch B (written after the parser, first run)</td><td>93 / 99 = 93.9%</td></tr>
         <tr><td>Held-out batch C (run once, before tuning)</td><td>39 / 42 = 92.9%</td></tr>
         <tr><td>Real speech (Chrome mic, Wispr Flow)</td><td><b>Not measured yet.</b> It will add mishearing errors, which is why read-back and "haan" exist.</td></tr>

@@ -30,7 +30,7 @@ Screen words in quotes are real labels from the app. "App says" lines are the Hi
 | 1:10 to 1:25 | Wispr Flow dictation into the same box | Dictate with Wispr Flow: "Pappu ki dedh hazri, aur Manoj aadha din." Tick the "Wispr Flow" toggle first, then tap "Send" (Enter also sends). App says: "पप्पू डेढ़ हाज़िरी, मनोज आधा दिन। सही है?" Santosh: "Haan." | Box labelled "Ya yahan likhein / Wispr Flow se bolein". Same cards appear. Voiceover: "Same engine whether I use the phone mic or Wispr Flow." |
 | 1:25 to 1:50 | Payday hisaab | Santosh: "Ramesh Kumar ka hafte ka hisaab." The app jumps to the "Hisaab" tab and speaks the total | Numbers (same on any weekday): App says: "साढ़े छह दिन, सात सौ रोज़, चार हज़ार पाँच सौ पचास। एडवांस एक हज़ार पाँच सौ कटा। देना है तीन हज़ार पचास।" Screen rows: "Din" 6.5, "Roz (rate)" Rs 700, "Kul kamai (gross)" Rs 4,550, "Advance kata" Rs 1,500, then "Dena hai" Rs 3,050. Buttons: "Bolkar sunao", "WhatsApp payslip", "Copy" |
 | 1:50 to 2:05 | WhatsApp payslip | Tap "WhatsApp payslip" (button sub-label "choose contact": pick the second phone, or use the number set in Crew). Cut to the second phone: message arrives. Worker: "Haan saheb, hisaab saaf hai." | Payslip starts "Munshi hisaab", lists each day with the quoted spoken line (and "Kul din: 6.5"), ends "Dena hai: Rs 3,050" and "Munshi se bheja gaya" |
-| 2:05 to 2:20 | Proof | Voiceover: "822 tests pass. On 99 and 42 fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 822 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
+| 2:05 to 2:20 | Proof | Voiceover: "964 tests pass. On 99 and 42 fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 947 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
 | 2:20 to 2:35 | Business | Voiceover: "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor." | Deck slide 8 or 9 for the table, plain text |
 | 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
 
@@ -84,7 +84,7 @@ If the mic works but a line is misheard twice, type or paste it into the box and
 2. "Same engine whether I use the phone mic or Wispr Flow."
 3. "It asked which Ramesh instead of guessing. Nothing is saved until I say haan."
 4. "The payslip quotes what was said each day, so Saturday has no argument."
-5. "822 tests pass. On fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up."
+5. "964 tests pass. On fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up."
 6. "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor."
 7. "Munshi. Bolo din, saaf hisaab."
 
@@ -94,6 +94,6 @@ If the mic works but a line is misheard twice, type or paste it into the box and
 - [ ] Chip "Sarvam: key not set" is visible at least once.
 - [ ] The name question and the haan gate are both shown.
 - [ ] The WhatsApp payslip is shown arriving on a second phone.
-- [ ] Test count and accuracy lines match the deck (822 tests, 372 corpus, about 93% held-out, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
+- [ ] Test count and accuracy lines match the deck (964 tests, 405 corpus, about 93% held-out, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
 - [ ] No claim of real customers, no paid users, no AI credits in the description. Author: Abhishek Kumar.
 - [ ] Link opens while logged out. Keep it public until 2 Dec.
