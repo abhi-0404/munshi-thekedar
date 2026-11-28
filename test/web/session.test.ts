@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Action, Ambiguity, ParseResult, Reply } from '../../src/engine/types.ts';
+import { engine } from '../../src/engine/index.ts';
+import type { Action, Ambiguity, ParseResult, Reply, Worker } from '../../src/engine/types.ts';
 import {
   initialSession,
   isReviewPhase,
   MAX_UNCLEAR,
   reduce,
   resultToEntries,
+  routeText,
   type SessionEvent,
   type SessionState,
 } from '../../src/web/session.ts';
@@ -292,5 +294,102 @@ describe('resultToEntries', () => {
     expect(entries).toHaveLength(2);
     expect(entries.every((e) => e.date === '2026-11-28' && e.source === 'typed')).toBe(true);
     expect(entries[1].action).toEqual(advance('w02', 1500));
+  });
+});
+
+describe('typed and Wispr Flow text that is not understood', () => {
+  const lowTyped = (r: ParseResult, source: 'typed' | 'wispr-flow' = 'typed'): SessionEvent => ({ type: 'utterance', text: 'kuch bhi', source, result: r });
+
+  it('goes to idle with the low-confidence notice and does not open the mic', () => {
+    for (const source of ['typed', 'wispr-flow'] as const) {
+      const s = run([lowTyped(result({ actions: [full('w03')], confidence: 0.3 }), source)]);
+      expect(s.phase).toBe('idle');
+      expect(s.notice).toBe('low-confidence');
+      expect(s.nav).toBeNull();
+    }
+  });
+
+  it('nothing actionable typed also goes to idle and keeps the unknown names for the warning', () => {
+    const s = run([lowTyped(result({ unknownNames: ['Golu'] }))]);
+    expect(s.phase).toBe('idle');
+    expect(s.notice).toBe('low-confidence');
+    expect(s.result?.unknownNames).toEqual(['Golu']);
+  });
+
+  it('spoken low confidence still keeps listening', () => {
+    const s = run([say(result({ confidence: 0.2 }))]);
+    expect(s.phase).toBe('listening');
+  });
+
+  it('a good typed line after that works normally', () => {
+    const s = run([lowTyped(result({ confidence: 0.2 })), { type: 'utterance', text: 'Suresh poora din', source: 'typed', result: result({ actions: [full('w03')] }) }]);
+    expect(s.phase).toBe('reviewing');
+    expect(s.notice).toBeNull();
+  });
+});
+
+describe('save failure (server timeout) can be retried', () => {
+  it('returns from error to saving with the same result, and the error clears on success', () => {
+    let s = run([say(result({ actions: [full('w03')] })), reply({ kind: 'yes' }), { type: 'save-failed', message: 'Server se jawab nahi aaya. Dobara try kijiye.' }]);
+    expect(s.phase).toBe('error');
+    expect(s.result?.actions).toHaveLength(1);
+    s = run([{ type: 'retry' }, { type: 'save-ok' }], s);
+    expect(s.phase).toBe('saved');
+    expect(s.error).toBeNull();
+  });
+});
+
+describe('routeText: replies versus new sentences while an entry is pending', () => {
+  const roster: Worker[] = [
+    { id: 'w01', name: 'Ramesh Yadav', dailyRate: 800 },
+    { id: 'w02', name: 'Ramesh Kumar', dailyRate: 700 },
+    { id: 'w03', name: 'Suresh Verma', dailyRate: 550 },
+    { id: 'w10', name: 'Deepak Solanki', dailyRate: 600 },
+  ];
+  const confirming = (): SessionState => run([say(result({ actions: [full('w03')] })), { type: 'readback-done' }]);
+  const reviewing = (): SessionState => run([say(result({ actions: [full('w03')] }))]);
+  const pending = confirming();
+  const longText = 'Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din.';
+
+  it('typed long sentence containing "nahi nahi" replaces the pending entry instead of discarding it', () => {
+    const e = routeText(engine, roster, pending, longText, 'typed', 'free');
+    expect(e.type).toBe('utterance');
+    const s = reduce(pending, e);
+    expect(s.phase === 'reviewing' || s.phase === 'asking-which').toBe(true);
+    expect(s.transcript).toBe(longText);
+    expect(s.notice).toBeNull();
+  });
+
+  it('"Ok, Deepak aadha din" typed replaces the pending entry, it does not save the old one', () => {
+    for (const phase of [reviewing(), pending]) {
+      const e = routeText(engine, roster, phase, 'Ok, Deepak aadha din', 'wispr-flow', 'free');
+      expect(e.type).toBe('utterance');
+      const s = reduce(phase, e);
+      expect(s.phase).toBe('reviewing');
+      expect(s.result?.actions).toEqual([{ kind: 'attendance', workerId: 'w10', days: 0.5 }]);
+    }
+  });
+
+  it('the same long sentence heard on the mic as a reply is only unclear', () => {
+    const e = routeText(engine, roster, pending, longText, 'web-speech', 'reply');
+    expect(e).toEqual({ type: 'reply', reply: { kind: 'unclear' } });
+    const s = reduce(pending, e);
+    expect(s.phase).toBe('confirming');
+    expect(s.result?.actions).toEqual([full('w03')]);
+  });
+
+  it('short real replies still work: haan saves, nahi discards', () => {
+    expect(reduce(pending, routeText(engine, roster, pending, 'haan', 'web-speech', 'reply')).phase).toBe('saving');
+    expect(reduce(pending, routeText(engine, roster, pending, 'nahi', 'typed', 'free')).phase).toBe('listening');
+  });
+
+  it('a name reply while asking which still picks the candidate', () => {
+    const asking = run([say(result({ ambiguities: [{ ...rameshAmb }] }))]);
+    const e = routeText(engine, roster, asking, 'Kumar wala', 'web-speech', 'reply');
+    expect(e).toMatchObject({ type: 'reply', reply: { kind: 'choice', workerId: 'w02' } });
+  });
+
+  it('with nothing pending, any text is a new utterance', () => {
+    expect(routeText(engine, roster, initialSession, 'haan', 'web-speech', 'free').type).toBe('utterance');
   });
 });

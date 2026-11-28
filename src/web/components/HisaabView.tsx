@@ -22,7 +22,7 @@ interface HisaabViewProps {
 }
 
 const PERIODS: { id: Period; hi: string; en: string }[] = [
-  { id: 'week', hi: 'Is hafte', en: 'Mon-today' },
+  { id: 'week', hi: 'Is hafte', en: 'pichhle 7 din / last 7 days' },
   { id: 'today', hi: 'Aaj', en: 'today' },
   { id: 'all', hi: 'Sab', en: 'all time' },
 ];

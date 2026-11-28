@@ -5,7 +5,7 @@
 //                 |          ^  (asking-which, once per unclear name)
 //                 +-> idle (query: hisaab / summary)       any phase -> error
 //
-import type { Action, Ambiguity, Entry, ParseResult, Reply } from '../engine/types.ts';
+import type { Action, Ambiguity, Engine, Entry, ParseResult, Reply, Worker } from '../engine/types.ts';
 import type { Period } from './format.ts';
 
 export type Source = Entry['source'];
@@ -87,6 +87,66 @@ function isActionable(r: ParseResult): boolean {
   return r.actions.length > 0 || r.ambiguities.length > 0;
 }
 
+/** Text that came from the box or a chip (the person chose to send it), not from the mic. */
+export function isWrittenSource(source: Source): boolean {
+  return source === 'typed' || source === 'wispr-flow';
+}
+
+/** A sentence the engine understood well enough to act on (or answer, for a query). */
+export function isUsableSentence(r: ParseResult): boolean {
+  return r.confidence >= LOW_CONFIDENCE && (r.actions.length > 0 || r.ambiguities.length > 0 || !!r.query);
+}
+
+/** More than this many words is a sentence, not a "haan" / "nahi" / name reply. */
+export const MAX_REPLY_WORDS = 3;
+
+function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export interface RouteState {
+  phase: Phase;
+  ambiguity: Ambiguity | null;
+}
+
+/**
+ * Decides what recognised or typed text means. While an entry is pending (reviewing, asking-which,
+ * confirming) short text is a reply ("haan", "nahi", "Kumar wala"), but a whole new sentence is not:
+ *  - typed / Wispr Flow / chip text that parses as a usable sentence of more than 3 words REPLACES the
+ *    pending entry (so "...nahi nahi..." inside a long dictation never discards, and "Ok, Deepak aadha
+ *    din" never saves the old entry and drops the new sentence);
+ *  - the same text heard on the mic while waiting for a reply is only "unclear", never a new entry.
+ * `mode` is 'free' for an open (non-reply) recording.
+ */
+export function routeText(
+  engine: Pick<Engine, 'parse' | 'parseReply'>,
+  roster: Worker[],
+  s: RouteState,
+  text: string,
+  source: Source,
+  mode: 'free' | 'reply',
+): SessionEvent {
+  const waiting = s.phase === 'asking-which' || s.phase === 'confirming' || s.phase === 'reviewing';
+  if (!waiting) return { type: 'utterance', text, source, result: engine.parse(text, roster) };
+
+  const fresh = engine.parse(text, roster);
+  const usable = isUsableSentence(fresh);
+  const canReplace = mode === 'free' || isWrittenSource(source);
+  if (usable && wordCount(text) > MAX_REPLY_WORDS) {
+    if (canReplace) return { type: 'utterance', text, source, result: fresh };
+    return { type: 'reply', reply: { kind: 'unclear' } };
+  }
+  const candidates: Worker[] =
+    s.phase === 'asking-which' && s.ambiguity
+      ? s.ambiguity.candidateIds.map((id) => roster.find((w) => w.id === id)).filter((w): w is Worker => !!w)
+      : [];
+  const reply = engine.parseReply(text, candidates);
+  if (reply.kind !== 'unclear') return { type: 'reply', reply };
+  // Not an answer: it may be a short fresh sentence ("Pappu dedh"), unless the mic was only listening for a reply.
+  if (usable && canReplace) return { type: 'utterance', text, source, result: fresh };
+  return { type: 'reply', reply };
+}
+
 /** Entries to persist for a confirmed result. One Entry per action, all sharing the utterance. */
 export function resultToEntries(result: ParseResult, date: string, transcript: string, source: Source): NewEntry[] {
   return result.actions.map((action: Action) => ({ date, action, transcript, source }));
@@ -128,7 +188,9 @@ function onUtterance(s: SessionState, text: string, source: Source, result: Pars
     return bump(s, { ...base, phase: 'asking-which', ambiguity, queryPeriod: q.period });
   }
   if (result.confidence < LOW_CONFIDENCE || !isActionable(result)) {
-    // Keep the mic open: the UI says "Samajh nahi aaya, dobara boliye".
+    // Written text the engine could not use: say so and wait. Do not open the mic, the person is typing.
+    if (isWrittenSource(source)) return bump(s, { ...base, phase: 'idle', notice: 'low-confidence' });
+    // Spoken: keep the mic open, the UI says "Samajh nahi aaya, dobara boliye".
     return bump(s, { ...base, phase: 'listening', notice: 'low-confidence' });
   }
   if (result.ambiguities.length > 0) {
@@ -139,7 +201,7 @@ function onUtterance(s: SessionState, text: string, source: Source, result: Pars
 
 function onUnclear(s: SessionState): SessionState {
   const unclearCount = s.unclearCount + 1;
-  return bump(s, { notice: 'unclear', unclearCount, autoListen: unclearCount < MAX_UNCLEAR });
+  return bump(s, { notice: 'unclear', unclearCount, autoListen: unclearCount < MAX_UNCLEAR, error: null });
 }
 
 function onDiscard(s: SessionState): SessionState {
@@ -202,7 +264,7 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
       return fresh(s, { phase: 'listening' });
     case 'relisten':
       if (s.phase !== 'asking-which' && s.phase !== 'confirming') return s;
-      return bump(s, { autoListen: true, unclearCount: 0, notice: null });
+      return bump(s, { autoListen: true, unclearCount: 0, notice: null, error: null });
     case 'utterance':
       if (s.phase === 'saving') return s;
       return onUtterance(s, e.text, e.source, e.result);

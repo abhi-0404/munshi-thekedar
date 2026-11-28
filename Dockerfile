@@ -10,7 +10,7 @@ RUN pnpm build
 # Runtime stage: the server has no npm runtime dependencies (node:http + node:sqlite).
 FROM node:24-slim
 WORKDIR /app
-ENV NODE_ENV=production PORT=8080 DB_PATH=/app/data/munshi.db
+ENV NODE_ENV=production PORT=8080 DB_PATH=/app/data/munshi.db TZ=Asia/Kolkata
 COPY package.json ./
 COPY server ./server
 COPY src/engine ./src/engine

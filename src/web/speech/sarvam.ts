@@ -2,7 +2,7 @@
 // Same contract as recognition.ts (one onFinal or one onError per recording, nothing after abort).
 import { API_BASE } from '../store/apiStore.ts';
 import type { RecognitionHandlers, RecognitionOptions, RecognitionSession } from './recognition.ts';
-import { DEFAULT_SILENCE_MS } from './recognition.ts';
+import { DEFAULT_SILENCE_MS, describeError } from './recognition.ts';
 
 export function isSarvamRecordingSupported(): boolean {
   return typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
@@ -55,8 +55,12 @@ export function startSarvamRecording(opts: RecognitionOptions, h: RecognitionHan
       if (finished || aborted) return;
       finished = true;
       cleanup();
-      if (name === 'NotAllowedError') h.onError('not-allowed', 'Mic ki ijazat nahi mili. Browser mein mic allow kijiye, ya neeche likhiye.');
-      else h.onError('no-mic', 'Mic nahi mila. Mic jodiye ya neeche likhiye.');
+      // On an insecure origin getUserMedia is missing or refused: say so, instead of "no mic".
+      const insecure = typeof window !== 'undefined' && window.isSecureContext === false;
+      if (name === 'NotAllowedError' || insecure) {
+        const d = describeError('not-allowed');
+        h.onError(d.code, d.message);
+      } else h.onError('no-mic', 'Mic nahi mila. Mic jodiye ya neeche likhiye.');
       return;
     }
     if (aborted) {

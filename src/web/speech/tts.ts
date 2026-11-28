@@ -5,6 +5,21 @@ import { API_BASE } from '../store/apiStore.ts';
 let useSarvam = false;
 let cancelCurrent: (() => void) | null = null;
 let voiceCache: SpeechSynthesisVoice | null | undefined;
+// Chrome can garbage collect an utterance that is still speaking and then never fire onend, so the
+// live utterance is held at module level until it finishes.
+let liveUtterance: SpeechSynthesisUtterance | null = null;
+let polling: ReturnType<typeof setInterval> | undefined;
+let speakingSarvam = false;
+/** Who started the speech that is playing now (see cancelSpeech). */
+let currentOwner: object | null = null;
+
+/** True while a browser or Sarvam voice is speaking (or queued to speak). */
+export function isSpeaking(): boolean {
+  if (speakingSarvam || liveUtterance) return true;
+  if (!isTtsSupported()) return false;
+  const synth = window.speechSynthesis;
+  return synth.speaking || synth.pending;
+}
 
 export function configureTts(opts: { sarvam: boolean }): void {
   useSarvam = opts.sarvam;
@@ -45,23 +60,36 @@ function speakBrowser(text: string): Promise<void> {
     const voice = pickVoice();
     if (voice) u.voice = voice;
     let done = false;
-    // Chrome sometimes never fires onend; estimate a generous upper bound so the flow cannot stall.
+    let started = false;
+    // Last resort: a generous upper bound so the flow can never stall.
     const fallback = setTimeout(() => finish(), 4000 + text.length * 130);
     function finish(): void {
       if (done) return;
       done = true;
       clearTimeout(fallback);
+      clearInterval(polling);
+      if (liveUtterance === u) liveUtterance = null;
       if (cancelCurrent === cancel) cancelCurrent = null;
       resolve();
     }
     function cancel(): void {
-      synth.cancel();
+      if (synth.speaking || synth.pending) synth.cancel();
       finish();
     }
     cancelCurrent = cancel;
+    liveUtterance = u;
+    u.onstart = () => {
+      started = true;
+    };
     u.onend = finish;
     u.onerror = finish;
-    synth.cancel();
+    // onend is unreliable in Chrome: also watch synth.speaking / pending.
+    clearInterval(polling);
+    polling = setInterval(() => {
+      if (synth.speaking || synth.pending) started = true;
+      else if (started) finish();
+    }, 250);
+    if (synth.speaking || synth.pending) synth.cancel();
     synth.speak(u);
   });
 }
@@ -75,6 +103,7 @@ async function speakSarvam(text: string): Promise<boolean> {
     audio?.pause();
   };
   cancelCurrent = cancel;
+  speakingSarvam = true;
   try {
     const res = await fetch(`${API_BASE}/tts`, {
       method: 'POST',
@@ -98,21 +127,35 @@ async function speakSarvam(text: string): Promise<boolean> {
     return cancelled;
   } finally {
     if (url) URL.revokeObjectURL(url);
-    if (cancelCurrent === cancel) cancelCurrent = null;
+    if (cancelCurrent === cancel) {
+      cancelCurrent = null;
+      speakingSarvam = false;
+    }
   }
 }
 
-export function cancelSpeech(): void {
+/**
+ * Stops speech. With an `owner`, only stops it if that owner started the speech that is playing, so a
+ * component cleaning up never cuts off speech started by someone else (e.g. "Bolkar sunao").
+ */
+export function cancelSpeech(owner?: object): void {
+  if (owner && currentOwner !== owner) return;
+  currentOwner = null;
   const c = cancelCurrent;
   cancelCurrent = null;
   c?.();
-  if (isTtsSupported()) window.speechSynthesis.cancel();
+  speakingSarvam = false;
+  if (isTtsSupported()) {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) synth.cancel();
+  }
 }
 
 /** Speaks `text` and resolves when finished (or cancelled). Never rejects. */
-export async function speak(text: string): Promise<void> {
+export async function speak(text: string, owner?: object): Promise<void> {
   if (!text.trim()) return;
   cancelSpeech();
+  currentOwner = owner ?? null;
   if (useSarvam && (await speakSarvam(text))) return;
   await speakBrowser(text);
 }

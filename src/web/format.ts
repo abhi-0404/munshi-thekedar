@@ -58,9 +58,23 @@ export function startOfWeek(iso: string): string {
   return addDays(iso, -sinceMonday);
 }
 
-/** Mon-today range for the week containing `today`. */
+/**
+ * "This week" is a rolling 7 days ending today (today and the 6 days before it). It must not depend on
+ * the weekday: a Monday-based week would show one day on a Monday and miss the sample week mid-week.
+ */
 export function weekRange(today: string): { from: string; to: string } {
-  return { from: startOfWeek(today), to: today };
+  return { from: addDays(today, -6), to: today };
+}
+
+/**
+ * WhatsApp number for wa.me: digits only, leading zeros dropped, and 91 added to a plain 10 digit
+ * Indian number. Returns '' for empty input and null when the result is not a plausible number.
+ */
+export function normalizePhone(raw: string): string | null {
+  const digits = raw.replace(/\D/g, '').replace(/^0+/, '');
+  if (!digits) return '';
+  const full = digits.length === 10 ? `91${digits}` : digits;
+  return full.length >= 12 && full.length <= 15 ? full : null;
 }
 
 export const ALL_TIME_FROM = '2000-01-01';

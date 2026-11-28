@@ -14,7 +14,7 @@ Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every eveni
 2. All 18 cards fill in at once. Raju turns red, and Suresh's *aadha* is struck through and replaced by *poora din*.
 3. Munshi reads it back in Hindi: *"आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?"* You say **"haan"** and it is saved.
 4. *"Ramesh ko dedh hazaar advance diya."* There are two Rameshes, so Munshi asks *"दो रमेश हैं। रमेश यादव या रमेश कुमार?"* and you answer *"Kumar wala"*.
-5. On Saturday you say *"Ramesh Kumar ka hafte ka hisaab."* Munshi speaks the days, rate, advance and net amount, and sends a **WhatsApp payslip** that quotes each day's spoken line.
+5. On payday you say *"Ramesh Kumar ka hafte ka hisaab."* "This week" is the last 7 days including today, so it gives the same answer on any weekday. On the sample crew, after the steps above, Ramesh Kumar has 6.5 days at Rs 700 = Rs 4,550, minus the Rs 1,500 advance = **Rs 3,050 to pay** (5.5 days and Rs 2,350 if today's line is not saved yet). Munshi speaks the days, rate, advance and net amount, and sends a **WhatsApp payslip** that quotes each day's spoken line.
 
 ## How it maps to the brief
 
@@ -40,7 +40,7 @@ node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
 Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to use Sarvam Saaras speech-to-text and Bulbul text-to-speech. Every variable is optional.
 
-Use Chrome (Android or desktop) and allow the microphone. If speech is not available, type or dictate with Wispr Flow into the text box. The **Demo** chips at the bottom of the Aaj tab run the exact demo sentences through the real pipeline.
+Use Chrome (Android or desktop) and allow the microphone. The browser only allows the mic on **https or localhost**: on a phone, open the live site above (or `adb reverse tcp:8080 tcp:8080` and use http://localhost:8080). A plain `http://<laptop-ip>:8080` address will not get the mic. If speech is not available, type or dictate with Wispr Flow into the text box. The **Demo** chips at the bottom of the Aaj tab run the exact demo sentences through the real pipeline.
 
 ## How it works
 ```

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Worker } from '../../engine/types.ts';
-import { formatRupee } from '../format.ts';
+import { formatRupee, normalizePhone } from '../format.ts';
 import type { Store, WorkerInput } from '../store/index.ts';
 
 interface CrewViewProps {
@@ -39,8 +39,8 @@ function toInput(d: Draft): WorkerInput | string {
   if (!name) return 'Naam likhiye.';
   const rate = Number(d.dailyRate);
   if (!Number.isFinite(rate) || rate <= 0) return 'Roz ka rate sahi likhiye (jaise 600).';
-  const phone = d.phone.replace(/[^\d]/g, '');
-  if (phone && (phone.length < 10 || phone.length > 15)) return 'Phone 10 digit ka hona chahiye (country code ke saath 91...).';
+  const phone = normalizePhone(d.phone);
+  if (phone === null) return 'Phone 10 digit ka hona chahiye (country code ke saath 91...).';
   const aliases = d.aliases
     .split(',')
     .map((a) => a.trim())
@@ -50,7 +50,7 @@ function toInput(d: Draft): WorkerInput | string {
   if (d.nameHi.trim()) input.nameHi = d.nameHi.trim();
   if (aliases.length) input.aliases = aliases;
   if (d.role.trim()) input.role = d.role.trim();
-  if (phone) input.phone = phone.length === 10 ? `91${phone}` : phone;
+  if (phone) input.phone = phone;
   return input;
 }
 
@@ -134,7 +134,7 @@ export function CrewView({ roster, store, onChanged }: CrewViewProps) {
           </div>
           <label className="field">
             <span className="field-label">WhatsApp number <span className="sub">for payslip</span></span>
-            <input value={draft.phone} onChange={(e) => set('phone', e.target.value)} inputMode="tel" placeholder="9812345678" />
+            <input value={draft.phone} onChange={(e) => set('phone', e.target.value)} inputMode="tel" placeholder="10 digit number" />
           </label>
           <label className="field">
             <span className="field-label">Dusre naam <span className="sub">aliases, comma separated</span></span>

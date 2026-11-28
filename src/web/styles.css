@@ -116,6 +116,13 @@ textarea {
   max-width: 760px;
   margin: 0 auto;
   padding: 0 16px calc(120px + env(safe-area-inset-bottom));
+  /* Never let one wide child create a sideways scroll on a 360px phone. */
+  overflow-x: clip;
+}
+.app > *,
+.main,
+.main > * {
+  min-width: 0;
 }
 .boot {
   min-height: 100dvh;
@@ -202,7 +209,7 @@ h1 {
 /* Tabs */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 5px;
   background: var(--surface-2);
@@ -613,7 +620,8 @@ select:focus {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* Two columns from 320px up (16px gutters), more on wider screens (see the media query below). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .card {
@@ -797,7 +805,7 @@ select:focus {
 }
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 .seg {

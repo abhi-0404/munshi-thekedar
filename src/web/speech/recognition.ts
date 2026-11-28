@@ -37,16 +37,21 @@ export interface RecognitionSession {
 export const DEFAULT_SILENCE_MS = 2500;
 
 // The DOM lib has no types for the Web Speech recognition API, so describe the part we use.
-interface SpeechAlternativeLike {
+export interface SpeechAlternativeLike {
   transcript: string;
+  confidence?: number;
 }
-interface SpeechResultLike {
+export interface SpeechResultLike {
   readonly length: number;
   readonly isFinal: boolean;
   [index: number]: SpeechAlternativeLike;
 }
+export interface SpeechResultsLike {
+  readonly length: number;
+  [index: number]: SpeechResultLike;
+}
 interface SpeechEventLike {
-  results: { readonly length: number; [index: number]: SpeechResultLike };
+  results: SpeechResultsLike;
 }
 interface SpeechErrorLike {
   error: string;
@@ -78,11 +83,18 @@ export function isRecognitionSupported(): boolean {
 export const NOT_SUPPORTED_MESSAGE =
   'Is browser mein bolna nahi chalta. Chrome use kijiye, ya neeche likhiye / Wispr Flow se bolein.';
 
-/** Friendly Hinglish message for a Web Speech error name. */
-export function describeError(error: string): { code: RecognitionErrorCode; message: string } {
+export const INSECURE_MIC_MESSAGE = 'Mic sirf https ya localhost par chalta hai. Live site kholiye, ya neeche likhiye.';
+
+function isSecureNow(): boolean {
+  return typeof window === 'undefined' || window.isSecureContext !== false;
+}
+
+/** Friendly Hinglish message for a Web Speech error name. `secure` defaults to the page's real context. */
+export function describeError(error: string, secure: boolean = isSecureNow()): { code: RecognitionErrorCode; message: string } {
   switch (error) {
     case 'not-allowed':
     case 'service-not-allowed':
+      if (!secure) return { code: 'not-allowed', message: INSECURE_MIC_MESSAGE };
       return { code: 'not-allowed', message: 'Mic ki ijazat nahi mili. Browser mein mic allow kijiye, ya neeche likhiye.' };
     case 'audio-capture':
       return { code: 'no-mic', message: 'Mic nahi mila. Mic jodiye ya neeche likhiye.' };
@@ -95,15 +107,44 @@ export function describeError(error: string): { code: RecognitionErrorCode; mess
   }
 }
 
-/** Joins every result chunk. Rebuilt from index 0 each time, so Android's repeated chunks never double up. */
-export function collectTranscript(results: SpeechEventLike['results']): { text: string; hasFinal: boolean } {
-  let text = '';
+function isAndroid(): boolean {
+  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+}
+
+/**
+ * Joins the result chunks into one transcript. Rebuilt from index 0 each time. Android Chrome in
+ * continuous mode can repeat or extend earlier final chunks, so on Android we:
+ *  - skip final chunks with confidence 0 (the repeats), as long as some other final has a real confidence;
+ *  - replace the text so far when a chunk starts with it (an extended repeat), and skip a chunk the
+ *    text so far already ends with (an exact repeat).
+ */
+export function collectTranscript(
+  results: SpeechResultsLike,
+  android: boolean = isAndroid(),
+): { text: string; hasFinal: boolean } {
   let hasFinal = false;
+  let anyConfident = false;
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].isFinal) {
+      hasFinal = true;
+      if ((results[i][0]?.confidence ?? 0) > 0) anyConfident = true;
+    }
+  }
+  let text = '';
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
-    const part = r[0]?.transcript ?? '';
-    text += (text && part && !text.endsWith(' ') && !part.startsWith(' ') ? ' ' : '') + part;
-    if (r.isFinal) hasFinal = true;
+    const alt = r[0];
+    const part = (alt?.transcript ?? '').trim();
+    if (!part) continue;
+    if (android) {
+      if (r.isFinal && anyConfident && (alt?.confidence ?? 0) === 0) continue;
+      if (text && part.startsWith(text)) {
+        text = part;
+        continue;
+      }
+      if (text.endsWith(part)) continue;
+    }
+    text += (text ? ' ' : '') + part;
   }
   return { text: text.trim(), hasFinal };
 }

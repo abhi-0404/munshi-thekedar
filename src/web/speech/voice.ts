@@ -1,5 +1,5 @@
 // One voice-input object for the app: Sarvam when the server has a key, Chrome speech otherwise,
-// and Chrome speech as the fallback when a Sarvam recording fails.
+// and Chrome speech as the fallback (from the next recording) when a Sarvam recording fails.
 import type { Entry } from '../../engine/types.ts';
 import {
   isRecognitionSupported,
@@ -25,6 +25,8 @@ export interface VoiceInput {
   listen(mode: ListenMode, h: ListenHandlers): RecognitionSession;
 }
 
+export const SARVAM_RETRY_MESSAGE = 'Awaaz record nahi ho payi. Mic dabakar dobara boliye.';
+
 const MODE_OPTIONS = {
   free: { silenceMs: 2500, maxMs: 25000 },
   // Replies are one or two words: stop sooner and at the first final phrase.
@@ -35,6 +37,9 @@ export function createVoiceInput(sarvamAvailable: boolean): VoiceInput {
   const web = isRecognitionSupported();
   const sarvam = sarvamAvailable && isSarvamRecordingSupported();
   const source: SpeechSource = sarvam ? 'sarvam' : web ? 'web-speech' : 'none';
+
+  // After a Sarvam recording fails, use browser speech for the rest of the session.
+  let preferWeb = false;
 
   return {
     source,
@@ -51,14 +56,18 @@ export function createVoiceInput(sarvamAvailable: boolean): VoiceInput {
           onFinal: (t) => h.onResult(t, 'web-speech'),
           onError: h.onError,
         });
-      if (source === 'web-speech') return startWeb();
+      if (source === 'web-speech' || (preferWeb && web)) return startWeb();
 
       let current: RecognitionSession = startSarvamRecording(opts, {
         onInterim: h.onInterim,
         onFinal: (t) => h.onResult(t, 'sarvam'),
         onError: (code, message) => {
-          if (code === 'sarvam-failed' && web) current = startWeb();
-          else h.onError(code, message);
+          if (code === 'sarvam-failed' && web) {
+            // The person has already finished speaking, so starting another recording now would hear
+            // nothing. Ask them to speak again; the next recording uses browser speech.
+            preferWeb = true;
+            h.onError('sarvam-failed', SARVAM_RETRY_MESSAGE);
+          } else h.onError(code, message);
         },
       });
       return {

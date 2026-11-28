@@ -66,13 +66,24 @@ describe('dates', () => {
     expect(startOfWeek('2027-01-01')).toBe('2026-12-28'); // across the year
   });
 
-  it('weekRange runs Monday to today', () => {
-    expect(weekRange('2026-11-26')).toEqual({ from: '2026-11-23', to: '2026-11-26' });
-    expect(weekRange('2026-11-23')).toEqual({ from: '2026-11-23', to: '2026-11-23' });
+  it('weekRange is a rolling 7 days ending today, whatever the weekday', () => {
+    expect(weekRange('2026-11-26')).toEqual({ from: '2026-11-20', to: '2026-11-26' });
+    expect(weekRange('2026-11-23')).toEqual({ from: '2026-11-17', to: '2026-11-23' }); // Monday
+    expect(weekRange('2026-11-29')).toEqual({ from: '2026-11-23', to: '2026-11-29' }); // Sunday
+    expect(weekRange('2026-12-02')).toEqual({ from: '2026-11-26', to: '2026-12-02' }); // across a month
+  });
+
+  it('weekRange always spans exactly 7 calendar days', () => {
+    for (let i = 0; i < 14; i++) {
+      const today = addDays('2026-11-20', i);
+      const { from, to } = weekRange(today);
+      expect(to).toBe(today);
+      expect(addDays(from, 6)).toBe(today);
+    }
   });
 
   it('periodRange covers week, today and all', () => {
-    expect(periodRange('week', '2026-11-28')).toEqual({ from: '2026-11-23', to: '2026-11-28' });
+    expect(periodRange('week', '2026-11-28')).toEqual({ from: '2026-11-22', to: '2026-11-28' });
     expect(periodRange('today', '2026-11-28')).toEqual({ from: '2026-11-28', to: '2026-11-28' });
     expect(periodRange('all', '2026-11-28')).toEqual({ from: '2000-01-01', to: '2026-11-28' });
   });

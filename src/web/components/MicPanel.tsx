@@ -5,7 +5,9 @@ import { looksLikeBurst } from '../format.ts';
 export function statusText(s: SessionState, micOn: boolean): string {
   switch (s.phase) {
     case 'idle':
-      return s.notice === 'nothing-heard' ? 'Kuch sunai nahi diya. Mic dobara dabaiye.' : 'Bolne ke liye mic dabaiye';
+      if (s.notice === 'nothing-heard') return 'Kuch sunai nahi diya. Mic dobara dabaiye.';
+      if (s.notice === 'low-confidence') return 'Samajh nahi aaya. Dobara likhiye ya mic dabaiye';
+      return 'Bolne ke liye mic dabaiye';
     case 'listening':
       if (micOn) return 'Sun raha hoon... bol chuke ho to mic dabaiye';
       if (s.notice === 'low-confidence') return 'Samajh nahi aaya, dobara boliye';
@@ -14,8 +16,10 @@ export function statusText(s: SessionState, micOn: boolean): string {
     case 'reviewing':
       return 'Padh kar sunata hoon...';
     case 'asking-which':
+      if (!micOn && s.error) return s.error;
       return micOn ? 'Kaun sa? Boliye ya neeche chuniye' : 'Kaun sa? Neeche chuniye';
     case 'confirming':
+      if (!micOn && s.error) return s.error;
       return micOn ? 'Haan ya nahi boliye...' : 'Sahi hai? Haan ya Nahi dabaiye';
     case 'saving':
       return 'Save ho raha hai...';
@@ -110,7 +114,7 @@ export function MicPanel({ state, interim, micOn, onToggleMic, onSubmit }: MicPa
           placeholder="Pappu ki dedh hazri, aur Manoj aadha din"
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               send();
             }

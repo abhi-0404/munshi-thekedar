@@ -4,8 +4,18 @@ import type { Health, NewEntry, Settings, Store, WorkerInput } from './types.ts'
 /** Base path of the API, honouring the Vite base so a sub-path deploy still finds /api. */
 export const API_BASE = `${import.meta.env.BASE_URL ?? '/'}api`.replace(/\/{2,}/g, '/');
 
+export const REQUEST_TIMEOUT_MS = 10_000;
+export const NO_RESPONSE_MESSAGE = 'Server se jawab nahi aaya. Dobara try kijiye.';
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  let res: Response;
+  try {
+    const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(REQUEST_TIMEOUT_MS) : undefined;
+    res = await fetch(`${API_BASE}${path}`, { ...init, signal });
+  } catch {
+    // Timeout, offline or the server is down: a plain Hinglish message, so the UI can leave "saving".
+    throw new Error(NO_RESPONSE_MESSAGE);
+  }
   if (!res.ok) {
     let detail = '';
     try {

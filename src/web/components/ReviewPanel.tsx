@@ -37,11 +37,12 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
   }, [engine, phase, ambiguity, roster]);
 
   const unknown = result?.unknownNames ?? [];
-  const showUnknown = unknown.length > 0 && phase !== 'idle' && phase !== 'saved';
+  const lowConfidenceIdle = phase === 'idle' && state.notice === 'low-confidence';
+  const showUnknown = unknown.length > 0 && (phase !== 'idle' || lowConfidenceIdle) && phase !== 'saved';
   const candidates =
     ambiguity?.candidateIds.map((id) => roster.find((w) => w.id === id)).filter((w): w is Worker => !!w) ?? [];
 
-  if (phase === 'idle') return null;
+  if (phase === 'idle' && !lowConfidenceIdle) return null;
 
   return (
     <section className={`review review-${phase}`} aria-label="Check karke save karein">
@@ -53,6 +54,12 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
 
       {phase === 'listening' && state.notice === 'low-confidence' && (
         <p className="note">Samajh nahi aaya, dobara boliye. Mic khula hai.</p>
+      )}
+      {lowConfidenceIdle && (
+        <p className="note">
+          Samajh nahi aaya. Naam aur din saaf likhiye, jaise "Pappu dedh hazri".
+          <span className="sub">Could not understand that line. Try again.</span>
+        </p>
       )}
 
       {phase === 'asking-which' && (
