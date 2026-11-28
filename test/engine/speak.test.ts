@@ -5,6 +5,8 @@ import { computeHisaab } from '../../src/engine/hisaab.ts';
 import { DEMO_CONTRACTOR, DEMO_ROSTER } from '../../src/shared/demo.ts';
 import type { Entry, Hisaab } from '../../src/engine/types.ts';
 
+const LONG_DASHES = new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']');
+
 const R = DEMO_ROSTER;
 const kumar = R.find((w) => w.id === 'w02')!;
 
@@ -187,8 +189,8 @@ describe('payslipText', () => {
     const long = 'a '.repeat(100).trim();
     const t = payslipText({ ...h, lines: [{ date: '2026-11-22', days: 1, transcript: long }] }, kumar, 'Santosh Patel');
     expect(t).toContain('...');
-    expect(t).not.toMatch(/[–—]/);
-    expect(text).not.toMatch(/[–—]/);
+    expect(t).not.toMatch(LONG_DASHES);
+    expect(text).not.toMatch(LONG_DASHES);
   });
 
   it('formats rupees in the Indian way', () => {
