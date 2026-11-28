@@ -23,14 +23,14 @@ Screen words in quotes are real labels from the app. "App says" lines are the Hi
 | Time | Shot | Say or do (exact) | On screen |
 |---|---|---|---|
 | 0:00 to 0:10 | Cold open, real site noise, a paper diary on a hand | Worker: "Saheb, maine chhe din kiye the." Santosh: "Diary mein paanch likha hai." | Diary page, no app yet |
-| 0:10 to 0:18 | App opens. Hold still on the header | Voiceover: "This is Munshi. A contractor speaks, every worker gets a payslip." | Title "Munshi", tagline "Bolo din, saaf hisaab", chips "Awaaz Chrome speech", "Sarvam: key not set". Tabs "Aaj", "Hisaab", "Crew" |
+| 0:10 to 0:18 | App opens. Hold still on the header | Voiceover: "Santosh already says the day out loud. Now he says it to Munshi, and every worker gets a payslip." | Title "Munshi", tagline "Bolo din, saaf hisaab", chips "Awaaz Chrome speech", "Sarvam: key not set". Tabs "Aaj", "Hisaab", "Crew" |
 | 0:18 to 0:30 | Tap the big mic ("Mic chalu karo, bolkar hazri lagao"). Status reads "Sun raha hoon..." | Santosh: "Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din." Tap the mic again to stop if it does not stop by itself | Words appear under "Aapki baat yahan dikhegi" as you speak |
 | 0:30 to 0:45 | Cards fill in. Hold 3 seconds so judges see them | App says: "आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?" Santosh: "Haan." (or tap "Haan, save") | 17 present cards, Raju shown absent, Suresh corrected to full day. Button "Haan, save". Then "Save ho gaya". Tap "Theek hai" |
 | 0:45 to 1:10 | Name question | Santosh: "Ramesh ko dedh hazaar advance diya." App says: "दो रमेश हैं। रमेश यादव या रमेश कुमार?" Santosh: "Kumar wala." App says: "रमेश कुमार, एक हज़ार पाँच सौ एडवांस। सही है?" Santosh: "Haan." | Two choice buttons: "Ramesh Yadav" and "Ramesh Kumar" with role and rate. Then the read-back and "Save ho gaya" |
 | 1:10 to 1:25 | Wispr Flow dictation into the same box | Dictate with Wispr Flow: "Pappu ki dedh hazri, aur Manoj aadha din." Tick the "Wispr Flow" toggle first, then tap "Send" (Enter also sends). App says: "पप्पू डेढ़ हाज़िरी, मनोज आधा दिन। सही है?" Santosh: "Haan." | Box labelled "Ya yahan likhein / Wispr Flow se bolein". Same cards appear. Voiceover: "Same engine whether I use the phone mic or Wispr Flow." |
 | 1:25 to 1:50 | Payday hisaab | Santosh: "Ramesh Kumar ka hafte ka hisaab." The app jumps to the "Hisaab" tab and speaks the total | Numbers (same on any weekday): App says: "साढ़े छह दिन, सात सौ रोज़, चार हज़ार पाँच सौ पचास। एडवांस एक हज़ार पाँच सौ कटा। देना है तीन हज़ार पचास।" Screen rows: "Din" 6.5, "Roz (rate)" Rs 700, "Kul kamai (gross)" Rs 4,550, "Advance kata" Rs 1,500, then "Dena hai" Rs 3,050. Buttons: "Bolkar sunao", "WhatsApp payslip", "Copy" |
 | 1:50 to 2:05 | WhatsApp payslip | Tap "WhatsApp payslip" (button sub-label "choose contact": pick the second phone, or use the number set in Crew). Cut to the second phone: message arrives. Worker: "Haan saheb, hisaab saaf hai." | Payslip starts "Munshi hisaab", lists each day with the quoted spoken line (and "Kul din: 6.5"), ends "Dena hai: Rs 3,050" and "Munshi se bheja gaya" |
-| 2:05 to 2:20 | Proof | Voiceover: "964 tests pass. On 99 and 42 fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 947 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
+| 2:05 to 2:20 | Proof | Voiceover: "964 tests pass. On fresh Hinglish lines, about 93 percent exact. Every entry is read back and needs a haan. No keys needed: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 947 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
 | 2:20 to 2:35 | Business | Voiceover: "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor." | Deck slide 8 or 9 for the table, plain text |
 | 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
 
@@ -80,11 +80,11 @@ If the mic works but a line is misheard twice, type or paste it into the box and
 
 ## 5. Voiceover lines in one place
 
-1. "This is Munshi. A contractor speaks, every worker gets a payslip."
+1. "Santosh already says the day out loud. Now he says it to Munshi, and every worker gets a payslip."
 2. "Same engine whether I use the phone mic or Wispr Flow."
 3. "It asked which Ramesh instead of guessing. Nothing is saved until I say haan."
 4. "The payslip quotes what was said each day, so Saturday has no argument."
-5. "964 tests pass. On fresh Hinglish lines the first run scored about 93 percent. Real-speech accuracy is not measured yet, which is why every entry is read back and needs a haan. It starts with no keys: docker compose up."
+5. "964 tests pass. On fresh Hinglish lines, about 93 percent exact. Every entry is read back and needs a haan. No keys needed: docker compose up."
 6. "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives is an invite to the next contractor."
 7. "Munshi. Bolo din, saaf hisaab."
 

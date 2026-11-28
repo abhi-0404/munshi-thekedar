@@ -7,7 +7,7 @@ No API key needed: `docker compose up`, then open http://localhost:8080.
 - Theme: Livelihoods and small business. Scaler x Wispr Flow "India Runs on Voice", Round 2.
 
 ## The problem
-Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every evening he writes attendance and cash advances in a paper diary. On Saturday the diary and the workers' memory disagree: *"Saheb, maine chhe din kiye the." "Diary mein paanch likha hai."* Small contractors across India have this fight every single week. Typing 18 names on a phone at the end of a dusty day is exactly why they still use a diary.
+Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every evening he writes attendance and cash advances in a paper diary. On Saturday the diary and the workers' memory disagree: *"Saheb, maine chhe din kiye the." "Diary mein paanch likha hai."* Small contractors across India have this fight every single week. Typing 18 names on a phone at the end of a dusty day is exactly why they still use a diary. Munshi changes one habit only: Santosh already says the day out loud, now he says it to the phone. The 30-second evening entry is the daily habit, and Saturday's payslip is the payoff.
 
 ## The one core flow (all by voice)
 1. Tap the mic and speak the whole day: *"Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din."*
@@ -25,7 +25,7 @@ Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every eveni
 | One core flow, end to end | speak, then cards, then read-back, then "haan", then hisaab, then payslip | `test/web/session.test.ts` |
 | Starts with no secret keys | Browser speech plus a rules engine. Sarvam features show "Sarvam: key not set" | `docker compose up` on a fresh clone |
 | Messy, code-mixed speech | Devanagari and Roman Hinglish, Hindi number words, mid-sentence corrections | `docs/ACCURACY.md` |
-| Built by voice | Prompts and text dictated with Wispr Flow, and any box in the app accepts Flow dictation | Demo video |
+| Works with Wispr Flow | Any text box in the app accepts Wispr Flow dictation, and it runs through the same parser as the mic | Demo video |
 
 ## Run it
 ```bash
@@ -41,7 +41,7 @@ node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
 Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to use Sarvam Saaras speech-to-text and Bulbul text-to-speech. Every variable is optional.
 
-Use Chrome (Android or desktop) and allow the microphone. The browser only allows the mic on **https or localhost**: on a phone, open the live site above (or `adb reverse tcp:8080 tcp:8080` and use http://localhost:8080). A plain `http://<laptop-ip>:8080` address will not get the mic. If speech is not available, type or dictate with Wispr Flow into the text box. The **Demo** chips at the bottom of the Aaj tab run the exact demo sentences through the real pipeline.
+Use Chrome (Android or desktop) and allow the microphone. The browser only allows the mic on **https or localhost**: on a phone, open the live site above (or `adb reverse tcp:8080 tcp:8080` and use http://localhost:8080). A plain `http://<laptop-ip>:8080` address will not get the mic. If speech is not available (for example on iPhone Safari), type or dictate with Wispr Flow into the text box, or tap a Demo button. The **Demo** chips at the bottom of the Aaj tab run the exact demo sentences through the real pipeline.
 
 ## How it works
 ```
@@ -88,7 +88,7 @@ docs/          API contract, accuracy report, deck, demo script
 ```
 
 ## Who pays, and what it depends on
-- **Pricing:** free up to 10 workers. Pro is Rs 99 a month for unlimited workers, payslips and a monthly muster PDF. Later, referral fees from wage-advance and microloan partners who lend against verified attendance.
+- **Pricing:** free up to 10 workers. Pro is Rs 99 a month for more than 10 workers and saved payslip history (planned; billing is not built yet). Later, referral fees from wage-advance and microloan partners who lend against verified attendance.
 - **Dependencies:** Chrome speech can be replaced by typing, Wispr Flow or Sarvam. Sarvam is optional and capped. WhatsApp links can be replaced by the share sheet. Hosting is a single Docker image on a small VPS.
 - **Related apps:** Haazri, RozHisab and Pakki Zubaan are worker-side records. Munshi is the contractor side, the one who pays, and the two are complementary.
 
