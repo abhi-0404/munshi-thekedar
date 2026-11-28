@@ -35,8 +35,8 @@ Without Docker (Node 22.18+ or 24, pnpm):
 ```bash
 pnpm install
 pnpm build && pnpm start     # http://localhost:8080
-pnpm test                    # 947 unit and API tests
-pnpm test:e2e                # 17 Playwright browser tests (phone and desktop)
+pnpm test                    # 958 unit and API tests
+pnpm test:e2e                # 19 Playwright browser tests (phone and desktop)
 node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
 Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to use Sarvam Saaras speech-to-text and Bulbul text-to-speech. Every variable is optional.
@@ -67,7 +67,7 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
 - No LLM is required. Optional cloud speech never blocks the core flow.
 
 ## Proof
-- **964 automated tests**: 784 engine, 57 server API, 106 web flow, plus 17 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
+- **977 automated tests**: 784 engine, 57 server API, 117 web flow, plus 19 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
 - **Parser accuracy** on a 405-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 100% on the current corpus. **The honest figure is about 93%:** on held-out batches written after the parser, the first runs scored 93.9% and 92.9%. See [docs/ACCURACY.md](docs/ACCURACY.md).
 - All corpus text is typed. Real speech recognition adds its own errors, which is why read-back and "haan" exist.
 

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { engine } from '../../src/engine/index.ts';
+import { DEMO_ROSTER } from '../../src/shared/demo.ts';
 import type { Action, Ambiguity, ParseResult, Reply, Worker } from '../../src/engine/types.ts';
 import {
   initialSession,
+  inRosterOrder,
   isReviewPhase,
   MAX_UNCLEAR,
   reduce,
@@ -391,5 +393,85 @@ describe('routeText: replies versus new sentences while an entry is pending', ()
 
   it('with nothing pending, any text is a new utterance', () => {
     expect(routeText(engine, roster, initialSession, 'haan', 'web-speech', 'free').type).toBe('utterance');
+  });
+});
+
+describe('typing-only browser (no Web Speech)', () => {
+  const noMic = (from: SessionState = initialSession): SessionState => reduce(from, { type: 'mic-support', supported: false });
+  const typed = (r: ParseResult, text = 'bolo'): SessionEvent => ({ type: 'utterance', text, source: 'typed', result: r });
+
+  it('typed "nahi" while confirming discards to idle (no listening, no error)', () => {
+    let s = run([typed(result({ actions: [full('w03')] })), { type: 'readback-done' }], noMic());
+    s = reduce(s, reply({ kind: 'no' }));
+    expect(s.phase).toBe('idle');
+    expect(s.notice).toBe('discarded');
+    expect(s.result).toBeNull();
+    expect(s.error).toBeNull();
+  });
+
+  it('typed "nahi" while asking which discards to idle', () => {
+    const s = run([typed(result({ ambiguities: [rameshAmb] })), reply({ kind: 'no' })], noMic());
+    expect(s.phase).toBe('idle');
+    expect(s.notice).toBe('discarded');
+  });
+
+  it('a stray mic-error after the discard cannot turn it into the error phase', () => {
+    let s = run([typed(result({ actions: [full('w03')] })), reply({ kind: 'no' })], noMic());
+    s = reduce(s, { type: 'mic-error', message: 'Is browser mein bolna nahi chalta' });
+    expect(s.phase).toBe('idle');
+    expect(s.error).toBeNull();
+  });
+
+  it('typed gibberish stays idle with the low-confidence notice', () => {
+    const s = run([typed(result({ confidence: 0.1 }), 'xyzzy qwerty plugh')], noMic());
+    expect(s.phase).toBe('idle');
+    expect(s.notice).toBe('low-confidence');
+  });
+
+  it('the setting survives cancel, reset and a new start', () => {
+    let s = noMic();
+    s = run([{ type: 'start' }, { type: 'cancel' }, { type: 'reset' }], s);
+    expect(s.micSupported).toBe(false);
+    s = run([typed(result({ actions: [full('w03')] })), reply({ kind: 'no' })], s);
+    expect(s.phase).toBe('idle');
+  });
+
+  it('the mic button (start) still goes to listening so the explanation can show', () => {
+    expect(reduce(noMic(), { type: 'start' }).phase).toBe('listening');
+  });
+
+  it('with speech supported, discard still reopens the mic', () => {
+    const s = run([typed(result({ actions: [full('w03')] })), reply({ kind: 'no' })]);
+    expect(s.phase).toBe('listening');
+    expect(s.micSupported).toBe(true);
+  });
+
+  it('mic-support does not bump seq (no effect rerun)', () => {
+    expect(noMic().seq).toBe(initialSession.seq);
+  });
+});
+
+describe('ambiguous name candidates follow roster order', () => {
+  // The app's roster arrives sorted by name, so Ramesh Kumar comes before Ramesh Yadav.
+  const byName = [...DEMO_ROSTER].sort((a, b) => a.name.localeCompare(b.name));
+
+  it('inRosterOrder sorts ids naturally', () => {
+    expect(inRosterOrder(['w02', 'w01'])).toEqual(['w01', 'w02']);
+    expect(inRosterOrder(['w10', 'w02'])).toEqual(['w02', 'w10']);
+  });
+
+  it('an entry ambiguity is stored as Ramesh Yadav then Ramesh Kumar', () => {
+    const r = engine.parse('Ramesh ko dedh hazaar advance diya.', byName);
+    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r });
+    expect(s.phase).toBe('asking-which');
+    expect(s.ambiguity?.candidateIds).toEqual(['w01', 'w02']);
+    expect(s.result?.ambiguities[0]?.candidateIds).toEqual(['w01', 'w02']);
+  });
+
+  it('a hisaab query ambiguity is stored in the same order', () => {
+    const r = engine.parse('Ramesh ka hafte ka hisaab.', byName);
+    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r });
+    expect(s.phase).toBe('asking-which');
+    expect(s.ambiguity?.candidateIds).toEqual(['w01', 'w02']);
   });
 });

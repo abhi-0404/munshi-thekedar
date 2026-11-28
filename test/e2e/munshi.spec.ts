@@ -102,6 +102,7 @@ test('3. Ramesh advance asks which Ramesh, "Kumar wala" resolves, advance is sav
   await expect(choices).toHaveCount(2);
   await expect(choices.filter({ hasText: 'Ramesh Yadav' })).toHaveCount(1);
   await expect(choices.filter({ hasText: 'Ramesh Kumar' })).toHaveCount(1);
+  await expect(choices.locator('.choice-name')).toHaveText(['Ramesh Yadav', 'Ramesh Kumar']);
 
   await say(page, 'Kumar wala');
   await expect(page.locator('.readback')).toBeVisible();
@@ -171,5 +172,30 @@ test('5b. gibberish gives "Samajh nahi aaya" and changes nothing', async ({ page
   await expect(page.locator('.review')).toContainText('Samajh nahi aaya');
   await expect(page.locator('.readback')).toHaveCount(0);
   await expect(page.locator('.card-pending')).toHaveCount(0);
+  await expect(page.locator('.count-unmarked')).toContainText('18');
+});
+
+test('5c. typing-only browser: "nahi" and gibberish never show the error panel', async ({ page }) => {
+  // beforeEach already removed Web Speech (typing-only, like Firefox).
+  await openApp(page);
+  await say(page, LINE_ALL);
+  await expect(page.locator('.readback')).toBeVisible();
+
+  await say(page, 'nahi');
+  await expect(page.locator('.readback')).toHaveCount(0);
+  await expect(page.locator('.card-pending')).toHaveCount(0);
+  await expect(page.locator('.status-text')).toHaveText('Theek hai, dobara likhiye ya boliye');
+  // Give any (wrong) mic-reopen path time to surface an error, then check it did not.
+  await page.waitForTimeout(800);
+  await expect(page.locator('.error')).toHaveCount(0);
+  await expect(page.getByText('Is browser mein bolna nahi chalta')).toHaveCount(0);
+  await expect(page.locator('.status-text')).toHaveText('Theek hai, dobara likhiye ya boliye');
+
+  await say(page, 'xyzzy qwerty plugh');
+  await expect(page.locator('.review')).toContainText('Samajh nahi aaya');
+  await expect(page.locator('.status-text')).toHaveText('Samajh nahi aaya, dobara boliye');
+  await page.waitForTimeout(800);
+  await expect(page.locator('.error')).toHaveCount(0);
+  await expect(page.getByText('Is browser mein bolna nahi chalta')).toHaveCount(0);
   await expect(page.locator('.count-unmarked')).toContainText('18');
 });

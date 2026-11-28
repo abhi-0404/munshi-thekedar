@@ -51,7 +51,7 @@ export interface VoiceFlow {
 }
 
 export function useVoiceFlow(env: FlowEnv): VoiceFlow {
-  const [state, dispatch] = useReducer(reduce, initialSession);
+  const [state, dispatch] = useReducer(reduce, initialSession, (init) => ({ ...init, micSupported: env.voice.supported }));
   const [interim, setInterim] = useState('');
   const [micOn, setMicOn] = useState(false);
   const envRef = useRef(env);
@@ -172,6 +172,12 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
       setInterim('');
     };
   }, [state.seq, route]);
+
+  // The voice source can change after load (the server reports whether Sarvam is configured).
+  const micSupported = env.voice.supported;
+  useEffect(() => {
+    dispatch({ type: 'mic-support', supported: micSupported });
+  }, [micSupported]);
 
   // Queries (hisaab, summary) hand control to the app, once.
   useEffect(() => {

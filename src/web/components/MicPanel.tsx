@@ -6,7 +6,8 @@ export function statusText(s: SessionState, micOn: boolean): string {
   switch (s.phase) {
     case 'idle':
       if (s.notice === 'nothing-heard') return 'Kuch sunai nahi diya. Mic dobara dabaiye.';
-      if (s.notice === 'low-confidence') return 'Samajh nahi aaya. Dobara likhiye ya mic dabaiye';
+      if (s.notice === 'low-confidence') return 'Samajh nahi aaya, dobara boliye';
+      if (s.notice === 'discarded') return 'Theek hai, dobara likhiye ya boliye';
       return 'Bolne ke liye mic dabaiye';
     case 'listening':
       if (micOn) return 'Sun raha hoon... bol chuke ho to mic dabaiye';

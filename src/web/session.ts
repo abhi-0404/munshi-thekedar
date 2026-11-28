@@ -38,6 +38,8 @@ export interface SessionState {
   unclearCount: number;
   /** Whether the mic should open by itself to hear a reply. */
   autoListen: boolean;
+  /** False in a typing-only browser (no Web Speech): the flow never tries to open the mic by itself there. */
+  micSupported: boolean;
   nav: Nav | null;
   error: string | null;
   savedCount: number;
@@ -54,6 +56,7 @@ export const initialSession: SessionState = {
   notice: null,
   unclearCount: 0,
   autoListen: true,
+  micSupported: true,
   nav: null,
   error: null,
   savedCount: 0,
@@ -62,6 +65,7 @@ export const initialSession: SessionState = {
 export type SessionEvent =
   | { type: 'start' }
   | { type: 'relisten' }
+  | { type: 'mic-support'; supported: boolean }
   | { type: 'utterance'; text: string; source: Source; result: ParseResult }
   | { type: 'reply'; reply: Reply }
   | { type: 'readback-done' }
@@ -80,7 +84,7 @@ function bump(s: SessionState, patch: Partial<SessionState>): SessionState {
 
 /** A clean state (nothing pending) with a fresh seq. */
 function fresh(s: SessionState, patch: Partial<SessionState> = {}): SessionState {
-  return { ...initialSession, ...patch, seq: s.seq + 1 };
+  return { ...initialSession, micSupported: s.micSupported, ...patch, seq: s.seq + 1 };
 }
 
 function isActionable(r: ParseResult): boolean {
@@ -157,7 +161,32 @@ export function isReviewPhase(p: Phase): boolean {
   return p === 'reviewing' || p === 'asking-which' || p === 'confirming' || p === 'saving';
 }
 
-function onUtterance(s: SessionState, text: string, source: Source, result: ParseResult): SessionState {
+/**
+ * Candidates for an unclear name in roster order (Ramesh Yadav w01 before Ramesh Kumar w02). The roster
+ * the app loads is sorted by name, so the engine hands candidates back alphabetically; ids keep the
+ * order the crew was added in. Web layer only: the engine is untouched. The spoken question and the
+ * choice buttons both read this order.
+ */
+export function inRosterOrder(ids: string[]): string[] {
+  const sorted = [...ids].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return sorted.every((id, i) => id === ids[i]) ? ids : sorted;
+}
+
+function orderAmbiguities(result: ParseResult): ParseResult {
+  if (result.ambiguities.length === 0 && result.query?.kind !== 'hisaab-ambiguous') return result;
+  const q = result.query;
+  return {
+    ...result,
+    ambiguities: result.ambiguities.map((a) => {
+      const candidateIds = inRosterOrder(a.candidateIds);
+      return candidateIds === a.candidateIds ? a : { ...a, candidateIds };
+    }),
+    ...(q?.kind === 'hisaab-ambiguous' ? { query: { ...q, candidateIds: inRosterOrder(q.candidateIds) } } : {}),
+  };
+}
+
+function onUtterance(s: SessionState, text: string, source: Source, rawResult: ParseResult): SessionState {
+  const result = orderAmbiguities(rawResult);
   const base: Partial<SessionState> = {
     transcript: text,
     source,
@@ -190,6 +219,8 @@ function onUtterance(s: SessionState, text: string, source: Source, result: Pars
   if (result.confidence < LOW_CONFIDENCE || !isActionable(result)) {
     // Written text the engine could not use: say so and wait. Do not open the mic, the person is typing.
     if (isWrittenSource(source)) return bump(s, { ...base, phase: 'idle', notice: 'low-confidence' });
+    // Typing-only browser: there is no mic to keep open, wait for the next line.
+    if (!s.micSupported) return bump(s, { ...base, phase: 'idle', notice: 'low-confidence' });
     // Spoken: keep the mic open, the UI says "Samajh nahi aaya, dobara boliye".
     return bump(s, { ...base, phase: 'listening', notice: 'low-confidence' });
   }
@@ -206,7 +237,8 @@ function onUnclear(s: SessionState): SessionState {
 
 function onDiscard(s: SessionState): SessionState {
   return bump(s, {
-    phase: 'listening',
+    // Typing-only browser: never reopen the mic, go idle and let the status line say "dobara likhiye ya boliye".
+    phase: s.micSupported ? 'listening' : 'idle',
     notice: 'discarded',
     result: null,
     ambiguity: null,
@@ -265,6 +297,8 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
     case 'relisten':
       if (s.phase !== 'asking-which' && s.phase !== 'confirming') return s;
       return bump(s, { autoListen: true, unclearCount: 0, notice: null, error: null });
+    case 'mic-support':
+      return s.micSupported === e.supported ? s : { ...s, micSupported: e.supported };
     case 'utterance':
       if (s.phase === 'saving') return s;
       return onUtterance(s, e.text, e.source, e.result);
