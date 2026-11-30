@@ -107,4 +107,4 @@ docs/          API contract, accuracy report, deck, demo script
 - **Related apps:** Haazri, RozHisab and Pakki Zubaan are worker-side records. [Hazri Khata](https://github.com/Animesh0764/hackathon-hazri-khata) is also employer-side. Munshi's focus is a construction crew marked in one sentence, with a payslip quoting the contractor's words.
 
 ---
-Built by Abhishek Kumar.
+Team Billionaire. Code by Abhishek Kumar.

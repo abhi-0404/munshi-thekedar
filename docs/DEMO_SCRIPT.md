@@ -1,6 +1,6 @@
 # Munshi demo video script (target 2:40, hard limit 3:00)
 
-Author: Abhishek Kumar. Upload to YouTube as public or unlisted. The round rules say 3 minutes or less, so aim for 2:40 and never go past 2:55.
+Team Billionaire. Code by Abhishek Kumar. Upload to YouTube as public or unlisted. The round rules say 3 minutes or less, so aim for 2:40 and never go past 2:55.
 
 Every spoken line, button label and number below was checked against the app source (`src/web/components/*`, `src/shared/demo.ts`) and the real engine on 28 Nov 2026. Hindi read-backs are what the engine actually returns.
 
@@ -31,7 +31,7 @@ Screen words in quotes are real labels from the app. "App says" lines are the Hi
 | 1:45 to 2:02 | WhatsApp payslip | Tap "WhatsApp payslip" (button sub-label "choose contact": pick the second phone, or use the number set in Crew). Cut to the second phone: message arrives. Worker: "Haan saheb, hisaab saaf hai." | Payslip starts "Munshi hisaab", lists each day and each advance with its date and quoted spoken line (and "Kul din: 6.5"), ends "Dena hai: Rs 3,050" and "Munshi se bheja gaya" |
 | 2:02 to 2:20 | Proof | Voiceover: "1417 automated tests. About 90 percent on typed lines of the kinds it supports. Real speech: [measured number, or 'not measured yet']. No keys needed: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 1375 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
 | 2:20 to 2:35 | Business | Voiceover: "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives can introduce Munshi to the next contractor." | Deck slide 9 or 10 for the table, plain text |
-| 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
+| 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Team Billionaire. Code by Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
 
 Total 2:40. If a take runs long, drop the business shot to one sentence. If Wispr Flow does not work on your phone, speak the 0:45 line with the mic instead and do not mention Flow. Do not cut the name question, it is the best proof that the app asks instead of guessing.
 
@@ -95,5 +95,5 @@ If the mic works but a line is misheard twice, type or paste it into the box and
 - [ ] The name question and the haan gate are both shown.
 - [ ] The WhatsApp payslip is shown arriving on a second phone.
 - [ ] Test count and accuracy lines match the deck (1417 tests, 594 corpus, about 90% on first runs, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
-- [ ] No claim of real customers, no paid users, no AI credits in the description. Author: Abhishek Kumar.
+- [ ] No claim of real customers, no paid users, no AI credits in the description. Credit: Team Billionaire, code by Abhishek Kumar.
 - [ ] Link opens while logged out. Keep it public until 2 Dec.
