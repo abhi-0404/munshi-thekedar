@@ -19,8 +19,8 @@ const ks = (words: string[]): Set<string> => new Set(words.map(K));
 
 const NAHI = ['nahi', 'nahin', 'nahee', 'नहीं', 'नही', 'na', 'naa'];
 const CAME = [
-  'aaya', 'aaye', 'aayi', 'aya', 'aye', 'ayi', 'आया', 'आये', 'आए', 'आई', 'aayee', 'hazir', 'haazir', 'हाज़िर', 'हाजिर', 'present',
-  'aata', 'aate', 'aati', 'prejent', 'prezent', 'प्रेजेंट', 'प्रेज़ेंट',
+  'aaya', 'aaye', 'aayi', 'aya', 'aye', 'ayi', 'आया', 'आये', 'आए', 'आई', 'aae', 'aai', 'aayee', 'hazir', 'haazir', 'हाज़िर', 'हाजिर', 'present',
+  'aata', 'aate', 'aati', 'prejent', 'prezent', 'उपस्थित', 'upasthit', 'प्रेजेंट', 'प्रेज़ेंट',
 ];
 const GAYE = ['gaye', 'gaya', 'gayi', 'gae', 'gai', 'gye', 'गए', 'गये', 'गया', 'गई'];
 const HAZRI = [
@@ -50,12 +50,12 @@ const STATUS_PATTERNS: StatusPattern[] = [
   pat(0, 'aayaNahi', CAME, ['hi', 'ही'], NAHI),
   pat(0, 'aayaNahi', CAME, NAHI),
   pat(0, undefined, ['did', 'didn', 'could', 'couldn'], ['not', 't'], ['come', 'came']),
-  pat(0, undefined, ["didn't", 'didnt', "wasn't", 'wasnt', "couldn't", 'couldnt', "hasn't", 'hasnt', 'never', 'not'], ['come', 'came', 'present', 'here']),
+  pat(0, undefined, ["isn't", 'isnt', "aren't", "won't", 'wont', "haven't", 'hasnt', "hadn't", "didn't", 'didnt', "wasn't", 'wasnt', "couldn't", 'couldnt', "hasn't", 'hasnt', 'never', 'not'], ['come', 'came', 'present', 'here']),
   pat(0, undefined, ['gair', 'ghair', 'gayr'], ['hazir', 'haazir', 'हाज़िर']),
   pat(0, undefined, ['hazir', 'haazir', 'हाज़िर'], NAHI),
   pat(0, undefined, ['gayab', 'gaayab', 'गायब', 'ghayab']),
   pat(0, undefined, ['chhutti', 'chutti', 'chhuti', 'छुट्टी', 'chhutty', 'chuti']),
-  pat(0, undefined, ['absent', 'ab-sent', 'अबसेंट', 'एब्सेंट']),
+  pat(0, undefined, ['absent', 'ab-sent', 'अबसेंट', 'एब्सेंट', 'ऐब्सेंट', 'अनुपस्थित', 'anupasthit', 'गैरहाजिर']),
   pat(0, undefined, ['leave', 'लीव', 'off', 'ऑफ']),
   pat(1.5, undefined, ['dedh', 'derh', 'dedha', 'डेढ़', 'डेढ'], HAZRI),
   pat(1.5, undefined, ['dedh', 'derh', 'dedha', 'डेढ़', 'डेढ'], DIN),
@@ -110,6 +110,7 @@ function englishDaysAt(tokens: string[], i: number): StatusMatch | null {
 
 /** Attendance word or phrase at token i ("poora din", "nahi aaya", "dedh hazri", "chhutti"). */
 export function matchStatusAt(tokens: string[], i: number): StatusMatch | null {
+  if (tokens[i] === 'of' || tokens[i] === 'at') return null; // same keys as "off" and "aata"
   const en = englishDaysAt(tokens, i);
   if (en) return en;
   // "1.5 hazri", "2 hazri", "1 din": a plain number of days
@@ -159,24 +160,31 @@ const PAYMENT_KW = ks([
   'payment', 'pement', 'paymant', 'पेमेंट', 'bhugtan', 'bhugtaan', 'भुगतान', 'paid', 'pay', 'salary', 'tankhwah', 'tankha',
   'mazdoori', 'मज़दूरी', 'settle', 'settlement', 'chukaya', 'chukta',
 ]);
-const WEAK_PAY = ks(['diya', 'diye', 'दिया', 'दिये', 'दिए', 'dediya', 'dediye']);
+/** "Raju ne 500 liya", "Raju took 500": the worker took it, an advance when no other word says what it is. */
+const TOOK = ks(['took', 'liya', 'lia', 'liye', 'लिया', 'लिए', 'लिये']);
+const NOT_GIVEN = ks([
+  'chahiye', 'chahie', 'chaahiye', 'चाहिए', 'चाहिये', 'maang', 'maanga', 'maange', 'maangta', 'माँग', 'मांग', 'wants', 'want', 'wanted', 'asked', 'asking',
+  'needs', 'need',
+]);
+const NEGATIONS = /^(not|never|cannot|neither|nor|didnt|wasnt|isnt|hasnt|havent|wont|dont|.*n't)$/;
+const WEAK_PAY = ks(['gave', 'give', 'given', 'diya', 'diye', 'दिया', 'दिये', 'दिए', 'dediya', 'dediye']);
 const HISAAB = ks(['hisaab', 'hisab', 'हिसाब', 'payslip', 'slip', 'statement']);
 const SUMMARY = ks(['summary', 'summry', 'samari', 'समरी', 'saransh', 'सारांश', 'samary', 'sammary']);
 const KITNE = ks(['kitne', 'kitna', 'kitni', 'कितने']);
 const PERIOD_WEEK = ks(['hafte', 'hafta', 'haftey', 'हफ्ते', 'हफ़्ता', 'हफ्ता', 'week', 'weekly', 'saptah']);
 const PERIOD_TODAY = ks(['aaj', 'today', 'आज']);
 const PERIOD_ALL = ks(['poora', 'pura', 'poori', 'saara', 'sara', 'total', 'all', 'kul', 'overall', 'abtak', 'पूरा', 'सारा', 'टोटल', 'sabhi']);
-const EXCEPT_WORDS = ks(['except', 'chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'without', 'excluding', 'छोड़कर', 'अलावा', 'सिवाय', 'bas', 'sirf', 'केवल', 'बस', 'only']);
+const EXCEPT_WORDS = ks(['एक्सेप्ट', 'chhod', 'chod', 'chhodke', 'chodke', 'siva', 'sivaa', 'apart', 'छोड़', 'छोड़के', 'सिवा', 'except', 'chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'without', 'excluding', 'छोड़कर', 'अलावा', 'सिवाय', 'bas', 'sirf', 'केवल', 'बस', 'only']);
 /** At the start of a list of names: "sirf Raju aur Suresh aaye" = only these came. */
 const ONLY_WORDS = ks(['sirf', 'bas', 'keval', 'केवल', 'सिर्फ', 'बस', 'only', 'just']);
 const ONLY_HI = ks(['hi', 'ही']);
 /** After a name: "Raju ko chhodkar sab aaye", "Raju ke alawa sab aaye". The names before it are the exceptions. */
-const POST_EXCEPT = ks(['chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'छोड़कर', 'अलावा', 'सिवाय', 'बिना']);
-const ALL_WORDS = ks(['sab', 'sabhi', 'saare', 'sare', 'sabko', 'everyone', 'everybody', 'all', 'baaki', 'baki', 'baakee', 'rest', 'सब', 'सभी', 'सारे', 'बाकी', 'sabki', 'sabka']);
+const POST_EXCEPT = ks(['chhod', 'chod', 'chhodke', 'chodke', 'chhodkar', 'siva', 'sivaa', 'छोड़', 'छोड़के', 'छोड़', 'सिवा', 'chhodkar', 'chodkar', 'alawa', 'alaawa', 'siwaye', 'sivay', 'sivaay', 'bina', 'छोड़कर', 'अलावा', 'सिवाय', 'बिना']);
+const ALL_WORDS = ks(['sab', 'sabhi', 'saare', 'sare', 'sabko', 'everyone', 'everybody', 'all', 'ऑल', 'baaki', 'baki', 'baakee', 'rest', 'सब', 'सभी', 'सारे', 'बाकी', 'sabki', 'sabka']);
 const ALL_SKIP = ks([
   'koi', 'koyi', 'कोई', 'time', 'se', 'ki', 'ka',
   'log', 'logon', 'ne', 'bhi', 'aaj', 'ko', 'hain', 'hai', 'the', 'ho', 'today', 'are', 'were', 'is', 'ke', 'sab', 'sabhi', 'saare', 'mazdoor',
-  'mazdooron', 'sathi', 'wale', 'hum', 'kaam', 'pe', 'par', 'karne', 'लोग', 'लोगों', 'ने', 'भी', 'आज', 'हैं', 'है', 'थे', 'मज़दूर', 'kal', 'people',
+  'mazdooron', 'sathi', 'wale', 'hum', 'kaam', 'workers', 'worker', 'worked', 'a', 'was', 'has', 'have', 'of', 'them', 'else', 'team', 'pe', 'par', 'karne', 'लोग', 'लोगों', 'ने', 'भी', 'आज', 'हैं', 'है', 'थे', 'मज़दूर', 'kal', 'people',
 ]);
 const UNIT_AFTER_NUMBER = ks([
   'log', 'logon', 'aadmi', 'aadmiyon', 'admi', 'mazdoor', 'mazdooron', 'baje', 'bajke', 'ghante', 'ghanta', 'minute', 'minat', 'mins',
@@ -187,13 +195,14 @@ const UNIT_AFTER_NUMBER = ks([
 
 /** Ordinary function words: never names, never "unknown name" candidates. */
 const STOP = ks([
+  'sent', 'left', 'early', 'home', 'sick', 'noon', 'handed',
   'ko', 'ka', 'ki', 'ke', 'ne', 'se', 'me', 'mein', 'men', 'mei', 'pe', 'par', 'per', 'hai', 'hain', 'hoon', 'ho', 'hu', 'tha', 'thi', 'the',
   'hua', 'hui', 'hue', 'raha', 'rahe', 'rahi', 'gaya', 'gayi', 'gaye', 'kiya', 'kiye', 'kar', 'karo', 'kare', 'karna', 'karke', 'de', 'dena',
   'aur', 'and', 'ya', 'or', 'bhi', 'bas', 'sirf', 'lekin', 'magar', 'aaj', 'kal', 'abhi', 'ab', 'yeh', 'ye', 'woh', 'wo', 'is', 'us', 'isko',
   'usko', 'iske', 'uske', 'wala', 'wale', 'wali', 'log', 'logon', 'sab', 'sabhi', 'saath', 'tak', 'liye', 'lie', 'liya', 'kaam', 'kya', 'kyun',
   'kab', 'kaun', 'kahan', 'kitna', 'kitne', 'kuch', 'koi', 'hum', 'main', 'mai', 'mera', 'meri', 'mere', 'tum', 'aap', 'apna', 'apni', 'unka',
   'unki', 'unke', 'iska', 'iski', 'dono', 'teeno', 'bahut', 'zyada', 'jyada', 'thoda', 'thodi', 'bilkul', 'a', 'are', 'was', 'were', 'today',
-  'yesterday', 'tomorrow', 'of', 'on', 'at', 'in', 'for', 'with', 'by', 'please', 'pls', 'bhaiya', 'bhai', 'saheb', 'sahab', 'sir', 'madam',
+  'yesterday', 'tomorrow', 'of', 'on', 'at', 'in', 'for', 'with', 'by', 'please', 'pls', 'bhaiya', 'bhai', 'भाई', 'भइया', 'worked', 'saheb', 'sahab', 'sir', 'madam',
   'mazdoor', 'mazdooron', 'worker', 'workers', 'paise', 'paisa', 'rs', 'na', 'naa', 'wahi', 'jaise', 'jab', 'tab', 'agar', 'bhaiyya', 'saab',
   'the', 'to', 'that', 'this', 'it', 'he', 'she', 'they', 'his', 'her', 'came', 'come', 'gone', 'went', 'ghar', 'site', 'wahan', 'yahan', 'jo',
   'tha', 'rahega', 'rahenge', 'hoga', 'honge', 'kal', 'parso', 'phir', 'fir', 'aise', 'waise', 'sath', 'sang', 'mil', 'milega', 'kaise', 'kyunki',
@@ -206,12 +215,13 @@ const STOP = ks([
 
 /** "sirf subah Raju aaya": only-words about the time of day, not about who came. */
 const TIME_WORDS = ks(['subah', 'dopahar', 'shaam', 'raat', 'savere', 'abhi', 'baad', 'pehle', 'late', 'der', 'jaldi', 'thoda', 'thodi', 'kuch']);
-const BHAI = ks(['bhai', 'bhaiya', 'bhaiyya']);
+const BHAI = ks(['bhai', 'भाई', 'bhaiya', 'bhaiyya']);
 /** "abhi tak sirf Raju aaya": the day is still going on, so nobody is absent yet. */
 const ABHI = ks(['abhi', 'अभी']);
 const BAS = ks(['bas', 'बस']);
 const DAY_LEAD = ks(['aaj', 'kal', 'parso', 'today', 'yesterday', 'आज', 'कल', 'परसों', 'bite', 'beete']);
 const KI = ks(['ki', 'की']);
+const SURNAMES = ks(['kumar', 'singh', 'lal', 'devi', 'bai', 'yadav', 'sharma', 'verma', 'patel', 'khan', 'ram', 'कुमार', 'सिंह', 'लाल', 'देवी', 'बाई', 'यादव', 'खान']);
 const NOBODY_START = ks(['koi', 'koyi', 'कोई', 'ek']);
 const NOBODY_NOUN = ks(['banda', 'bande', 'aadmi', 'admi', 'mazdoor', 'insaan', 'worker', 'one', 'person']);
 const WORK_WORDS = ks(['kaam', 'kam', 'site', 'काम']);
@@ -319,6 +329,8 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   // ---- Queries -----------------------------------------------------------
   let hisIdx = tokens.findIndex((t) => HISAAB.has(K(t)));
   if (hisIdx < 0 && tokens.some((t) => KITNE.has(K(t)))) hisIdx = tokens.findIndex((t) => BALANCE.has(K(t)));
+  // English: "Ramesh Kumar's weekly account", "how much do I owe Ramesh" (with an amount it is an entry, not a question)
+  if (hisIdx < 0 && !tokens.some((t) => /^\d/.test(t))) hisIdx = tokens.findIndex((t) => t === 'account' || t === 'owe' || t === 'owed');
   if (hisIdx >= 0) {
     const period = periodOf(tokens);
     let found: NameMatch | null = null;
@@ -351,6 +363,8 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   let lastSubject: Subject | null = null;
   let lastUnknown: { token: string; idx: number } | null = null;
   let exceptMode = false;
+  /** The except word was "except / chhodkar" (its names are the exceptions), not "bas" (which opens a clause of its own). */
+  let exceptStrict = false;
   /** Days given to everyone not named ("sab aaye" = 1, "baaki chhutti" / "koi nahi aaya" = 0); null = nobody is filled in. */
   let restFill: 0 | 1 | null = null;
   let restConflict = false;
@@ -359,6 +373,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   let restPos = -1;
   /** Something was heard that cannot be trusted ("sab nahi aaye"): ask the user to repeat instead of saving a part. */
   let doubt = false;
+  const looseNeg: string[] = [];
   const leftNames: Pending['subject'][] = [];
   /** Facts whose slot was later overwritten or refined, kept so the day analysis sees every one of them. */
   const extraSpans: TraceSpan[] = [];
@@ -370,9 +385,12 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   const nameSpans: number[] = [];
   let unknownAfterName = false;
   let fuzzyHits = 0;
+  /** The last name matched, to see a second one right next to it ("Deepak Kumar", "Kumar wala Ramesh"). */
+  let prevName = null as NameMatch | null;
   let lastStatusEnd = -10;
   let lastStatusSlot: Slot | null = null;
 
+  const exceptEnds = new Set<number>();
   const sentSlots = () => slots.filter((s) => s.sentence === sentence);
   const lastSlotOfType = (type: Slot['type']): Slot | undefined => {
     for (let x = slots.length - 1; x >= 0; x--) if (slots[x]!.type === type && slots[x]!.subject) return slots[x];
@@ -429,6 +447,9 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     if (slot.subject) lastSubject = slot.subject;
   };
 
+  /** Token index just after a pending name. */
+  const nameEndOf = (p: Pending): number => nameSpans.find((e) => e > p.idx) ?? -1;
+
   const endSentence = () => {
     const mine = sentSlots();
     // dangling amounts attach to the last subject of the sentence ("Pappu ki dedh hazri aur 300 advance")
@@ -454,7 +475,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     // "sab aaye ... except Raju": unbound names after an except word are absent
     if (sentRest !== null) for (const p of pending) if (p.exceptMode && !p.bound) addAtt(p.subject, sentRest === 1 ? 0 : 1, p.idx + 1);
     // "teen log aaye Raju Suresh Pappu": names left over with no status of their own must not vanish silently
-    if (mine.some((s) => s.type === 'att')) for (const p of pending) if (!p.bound) leftNames.push(p.subject);
+    if (mine.some((s) => s.subject)) for (const p of pending) if (!p.bound) leftNames.push(p.subject);
     pending = [];
     corr = null;
     pendingKind = null;
@@ -479,8 +500,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
           if (ex) applyCorr(ex, days, cue);
           else {
             // "Raju aaya nahi nahi Suresh aaya": Suresh as well, or instead of Raju? Ask again
-            const last = lastSlotOfType('att');
-            if (generic && last?.generic && last.days === days) doubt = true;
+            if (lastSlotOfType('att')?.days === days) doubt = true;
             addAtt(p.subject, days, end, generic);
           }
           p.bound = true;
@@ -521,7 +541,10 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
         for (const p of pending) {
           const ex = findSlot(p.subject, 'money');
           if (ex) applyCorr(ex, value, cue);
-          else addMoney(p.subject, value, end);
+          else {
+            if (lastSlotOfType('money')?.amount === value) doubt = true;
+            addMoney(p.subject, value, end);
+          }
           p.bound = true;
           lastSubject = p.subject;
         }
@@ -538,12 +561,20 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     if (pending.length) {
       // "Raju ne Suresh ko 500 advance diya": the amount is Suresh's, Raju is only the one who gave it
       // ("Raju aur Suresh ne 500 liya" has nobody after the "ne", so it is both of theirs)
+      if (sentRest !== null && pending.length > 1 && pending[0]!.exceptMode) {
+        const ex = pending.slice(0, -1);
+        if (!exceptStrict) doubt = true; // "sab aaye bas Raju aur Suresh ne 500 liya"
+        for (const p of ex) addAtt(p.subject, sentRest === 1 ? 0 : 1, p.idx + 1);
+        pending = pending.slice(-1);
+      }
       const ne = pending.map((p) => p.agent).lastIndexOf(true);
       let targets = pending.slice(ne + 1);
       if (!targets.length) {
         const ko = pending.map((p) => p.taker === true).lastIndexOf(true);
         targets = ko >= 0 ? pending.slice(0, ko + 1) : pending;
       }
+      // "Raju gave 500": he is the giver and nobody is named who got it
+      if (ne >= 0 && targets === pending && tokens[nameEndOf(pending[pending.length - 1]!)] === 'gave') doubt = true;
       const values = [value, ...more];
       if (more.length && values.length !== targets.length) doubt = true;
       targets.forEach((p, n) => {
@@ -588,6 +619,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   const allWordAt = (i: number): { end: number; days: 0 | 1; notAll: boolean } | null => {
     if (!ALL_WORDS.has(K(tokens[i]!))) return null;
     let j = i + 1;
+    let partCount = false;
     for (let steps = 0; steps < 4 && j < tokens.length; steps++) {
       const t = tokens[j]!;
       if (t === SOFT) {
@@ -595,13 +627,19 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
         continue;
       }
       if (isBoundary(t)) return null;
+      // "sab 18 log aaye": a count is fine when it is the whole crew
+      if (/^\d+$/.test(t) && UNIT_AFTER_NUMBER.has(K(tokens[j + 1] ?? ''))) {
+        if (Number(t) !== roster.length) partCount = true;
+        j += 2;
+        continue;
+      }
       const st = matchStatusAt(tokens, j);
       if (st && (st.days === 1 || st.days === 0)) {
         // "sab nahi aaye" says not all came, not that nobody did ("baaki sab nahi aaye" is the rest)
         if (st.days === 0 && /^(maa?ng|chah)/.test(tokens[st.end] ?? '')) return null; // "sab chhutti mangte hain"
         const words = tokens.slice(i, st.end);
         const notAll = st.days === 0 && !words.some((w) => ALL_NOT_GROUP.has(K(w))) && words.some((w) => isNahiToken(w) || /^(not|never|.*n't|didnt|wasnt|t)$/.test(w));
-        return { end: st.end, days: st.days, notAll };
+        return { end: st.end, days: st.days, notAll: notAll || partCount };
       }
       if (ALL_SKIP.has(K(t)) || ALL_WORDS.has(K(t))) {
         j++;
@@ -714,6 +752,20 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
         continue;
       }
     }
+    // "everyone except Raju came": the status is the rest's, the names stay exceptions
+    if (st && st.days === 1 && !corr && sentRest === null && pending.length && pending.every((p) => p.exceptMode)) {
+      let b = i;
+      while (b > 0 && tokens[b - 1] !== HARD) b--;
+      if (tokens.slice(b, i).some((w) => ALL_WORDS.has(K(w)))) {
+        setRest(1, 'all', i);
+        allSpans.push(st.end);
+        mark(i, st.end);
+        i = st.end;
+        continue;
+      }
+    }
+    // "sab aaye except Raju, Suresh half day": the except names are the rest's opposite, only the last name gets this status
+    if (st && sentRest !== null && st.days !== 1 - sentRest && pending.length > 1 && pending.some((p) => p.exceptMode) && exceptStrict && !sentSlots().some((s) => s.type === 'att')) doubt = true;
     if (st) {
       mark(i, st.end);
       const redundant =
@@ -786,6 +838,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
       // "Raju aur Suresh ne 500 500 liya": one amount each
       const more: number[] = [];
       let numEnd = num.end;
+      if (pending.length <= 1 && parseNumberAt(tokens, numEnd) && !matchStatusAt(tokens, numEnd)) doubt = true; // "1000 500", "5 00"
       if (pending.length > 1) {
         for (let nx = parseNumberAt(tokens, numEnd); nx; nx = parseNumberAt(tokens, numEnd)) {
           more.push(Math.round(nx.value));
@@ -815,7 +868,27 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
       i++;
       continue;
     }
-    if (WEAK_PAY.has(key)) {
+    if (TOOK.has(key) && K(tokens[i - 1] ?? '') !== K('ke')) {
+      // only with the worker as the one who took: "Raju ne 500 liya", "Raju took 500"; "Raju se liya" is something else
+      mark(i, i + 1);
+      const agentNamed = t === 'took' ? nameSpans.includes(i) : tokens.slice(0, i).some((w, ix) => K(w) === K('ne') && nameSpans.includes(ix));
+      const target = sentSlots().filter((s) => s.type === 'money' && s.kind === null);
+      if (agentNamed && target.length) for (const s of target) s.kind = 'advance';
+      else if (agentNamed && t === 'took') pendingKind = 'advance';
+      i++;
+      continue;
+    }
+    // "500 de do"
+    if (key === K('de') && K(tokens[i + 1] ?? '') === K('do')) {
+      const target = sentSlots().filter((s) => s.type === 'money' && s.kind === null);
+      if (target.length) {
+        for (const s of target) s.weak = true;
+        mark(i, i + 2);
+        i += 2;
+        continue;
+      }
+    }
+    if (WEAK_PAY.has(key) && !(key === K('liye') && K(tokens[i - 1] ?? '') === K('ke'))) {
       mark(i, i + 1);
       const target = [...sentSlots()].reverse().find((s) => s.type === 'money' && s.kind === null);
       // "Raju aur Suresh ko 500 diya": one amount, so the verb belongs to both
@@ -832,6 +905,20 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     // names
     const nm = t === 'shaam' ? null : matchNameAt(tokens, i, index, nameOpts); // "shaam ko" = in the evening
     if (nm) {
+      const before: NameMatch | null = prevName !== null && prevName.end === nm.start ? prevName : null;
+      prevName = nm;
+      if (before && before.candidates.length === 1) {
+        const one = before.candidates[0]!;
+        // "Kumar wala Ramesh": the same man, said surname first
+        if (nm.candidates.some((c) => c.worker === one.worker)) {
+          mark(nm.start, nm.end);
+          nameSpans.push(nm.end);
+          i = nm.end;
+          continue;
+        }
+        // "Deepak Kumar" when Deepak has another surname: one man or two? Ask again
+        if (nm.candidates.every((c) => c.kind === 'last' || c.kind === 'hi-last') || SURNAMES.has(K(nm.heard))) doubt = true;
+      }
       mark(nm.start, nm.end);
       nameSpans.push(nm.end);
       unknownAfterName = false;
@@ -843,20 +930,25 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
       for (const s of slots) {
         if (s.sentence !== sentence || s.subject) continue;
         if (s.type === 'money' && !s.kind && !s.weak) continue;
+        // "17 log aaye Raju nahi aaya": the name has its own status right after it, the earlier one is not his
+        if (s.type === 'att' && (absentPhraseLength(tokens, nm.end) || matchStatusAt(tokens, nm.end))) continue;
         const limit = s.type === 'att' ? 2 : 4;
-        if (nm.start - s.endIdx <= limit && !tokens.slice(s.endIdx, nm.start).some(isBoundary)) {
+        const between = tokens.slice(s.endIdx, nm.start).filter((w) => !/^(a|the|day|of|for|to)$/.test(w)).length; // "half a day for Manoj"
+        if (between <= limit && !tokens.slice(s.endIdx, nm.start).some(isBoundary)) {
           s.subject = subject;
           lastSubject = subject;
           attached = true;
         }
       }
-      if (!attached) pending.push({ subject, exceptMode, bound: false, idx: nm.start, agent: K(tokens[nm.end] ?? '') === K('ne'), taker: K(tokens[nm.end] ?? '') === K('ko') });
+      if (exceptMode) exceptEnds.add(nm.end);
+      if (!attached) pending.push({ subject, exceptMode, bound: false, idx: nm.start, agent: K(tokens[nm.end] ?? '') === K('ne') || tokens[nm.end] === 'gave', taker: K(tokens[nm.end] ?? '') === K('ko') });
       i = nm.end;
       continue;
     }
 
     if (EXCEPT_WORDS.has(key)) {
       mark(i, i + 1);
+      exceptStrict = !ONLY_WORDS.has(key);
       // "bas" is mostly a filler ("bas ho gaya") or a bus, so it counts only as the first word with a name right after it
       const lead = tokens.slice(0, i).every((w) => !isBoundary(w) && DAY_LEAD.has(K(w)));
       const armable = BAS.has(key) ? (lead || corr !== null) && matchNameAt(tokens, i + 1, index, nameOpts) !== null : !ongoing;
@@ -867,6 +959,8 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
         let j = i + 1;
         while (j < tokens.length && j <= i + 3 && (tokens[j] === SOFT || K(tokens[j]!) === K('ko') || K(tokens[j]!) === K('ke'))) j++;
         nextName = j < tokens.length && !isBoundary(tokens[j]!) && matchNameAt(tokens, j, index, nameOpts) !== null;
+        const postKo = [K('ko'), K('ke')].includes(K(tokens[i - 1] ?? '')) && pending.length > 0;
+        if (postKo) nextName = false;
         if (!nextName) for (const p of pending) if (!p.bound) p.exceptMode = true;
       }
       if (!POST_EXCEPT.has(key) || nextName) exceptMode = true;
@@ -874,6 +968,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
       continue;
     }
 
+    if (NEGATIONS.test(t) || t === 'na') looseNeg.push(t);
     // unknown word: a possible unknown name, or a noun after "X ka" that cancels the pending name
     if (/^[a-z]{3,}$/.test(t) && !isKnownWord(t)) {
       onlyArmed = false;
@@ -883,7 +978,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
       if ((prevKey === K('ka') || prevKey === K('ki') || prevKey === K('ke')) && pending.length && pending[pending.length - 1]!.idx === i - 2) {
         pending.pop();
       } else {
-        lastUnknown = { token: t, idx: i };
+        if (!/^(at|by|in|on)$/.test(prev ?? '')) lastUnknown = { token: t, idx: i };
       }
     } else if (KNOWN.has(key)) {
       mark(i, i + 1);
@@ -902,6 +997,25 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     i++;
   }
   endSentence();
+
+  // "Raju nahi, Suresh aaya": a bare nahi right after a name is not a full status
+  tokens.forEach((w, ix) => {
+    if (!isNahiToken(w) && w !== 'neither' && w !== 'nor') return;
+    const nx = tokens[ix + 1];
+    if (w === 'neither' || w === 'nor') doubt = true;
+    else if (nameSpans.includes(ix) && exceptEnds.has(ix) === false && (nx === undefined || isBoundary(nx) || matchNameAt(tokens, ix + 1, index, nameOpts)) && !isNahiToken(nx === SOFT ? tokens[ix + 2] : nx)) doubt = true;
+    // "500 nahi diya", "absent nahi hai"
+    else if (nx !== undefined && /^(li|di|dena|maang|laga|lage|hai|tha)/.test(nx) && slots.length) doubt = true;
+  });
+  // "wants 500 advance", "500 chahiye": not given yet
+  if (tokens.some((w) => NOT_GIVEN.has(K(w))) && slots.some((s) => s.type === 'money')) doubt = true;
+  // "hazri mat lagana", "hazri kaat do": a request about the register, not a day worked
+  const register = tokens.some((x) => HAZRI_KEYS.has(K(x)));
+  if (register && tokens.some((w, ix) => w === 'mat' || (K(w) === K('kaat') && /^(do|dena|de|lo)$/.test(tokens[ix + 1] ?? '')))) doubt = true;
+  if (tokens.some((w, ix) => isNahiToken(w) && HAZRI_KEYS.has(K(tokens[ix - 1] ?? '')) && !isNahiToken(tokens[ix + 1] === SOFT ? tokens[ix + 2] : tokens[ix + 1]) && !matchStatusAt(tokens, ix))) doubt = true;
+  // a "not" that no status phrase used up ("did not.", "not absent", "didn't give"): what it denies is not certain
+  const nas = tokens.filter((w) => w === 'na').length;
+  if (looseNeg.some((w) => w !== 'na' || nas > 1)) doubt = true;
 
   // ---- Build the result ---------------------------------------------------
   const actions: Action[] = [];
@@ -927,6 +1041,7 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
     }
     if (s.subject.t === 'w') {
       actions.push(action);
+      if (s.type === 'att' && attWorkers.has(s.subject.worker.id)) doubt = true; // two different marks for one man
       if (s.type === 'att') attWorkers.add(s.subject.worker.id);
     } else {
       ambiguities.push({ heard: s.subject.heard, candidateIds: s.subject.cands.map((w) => w.id), pending: action });
@@ -937,6 +1052,8 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   // and, for "absent", when a name was not recognised (it could be one of the crew who did come)
   const named = attWorkers.size > 0 || attAmbiguous.size > 0;
   if (restFill !== null && restConflict) doubt = true;
+  // a day count with nobody to give it to, next to other facts: something was missed
+  if (slots.some((s) => s.type === 'att' && !s.subject && !s.generic && s.days !== 0 && s.days !== 1) && (named || restFill !== null)) doubt = true;
   const acted = new Set(actions.map((a) => a.workerId));
   if (leftNames.some((s) => s.t === 'w' && !acted.has(s.worker.id))) doubt = true;
   if (restFill === 0) {
@@ -987,8 +1104,47 @@ function parseTokens(tokens: string[], roster: Worker[]): Run {
   return { result: { normalized, actions, ambiguities, unknownNames, confidence }, trace };
 }
 
+const COMING = new Set(['come', 'came', 'coming']);
+
+/** Bring English (and a few Hindi) ways of saying a thing to the one form the scan knows. */
+function canonical(input: string[]): string[] {
+  const out: string[] = [];
+  const last = (): string => out[out.length - 1] ?? '';
+  for (let i = 0; i < input.length; i++) {
+    const t = input[i]!;
+    const n = input[i + 1] ?? '';
+    const came = input.slice(i + 1, i + 5).findIndex((w) => COMING.has(w) || w === 'present');
+    if ((t === 'other' && n === 'than') || (t === 'apart' && n === 'from')) {
+      out.push('except');
+      i++;
+    } else if (t === 'but' && ALL_WORDS.has(K(last()))) out.push('except');
+    else if ((t === 'nobody' || (t === 'no' && n === 'one')) && came >= 0) {
+      out.push('koi', 'nahi', 'aaya');
+      i += came + 1;
+    } else if (/^(whole|entire|poori|puri|poora|pura|saari|sari)$/.test(t) && /^(team|tim|teem|crew)$/.test(n)) {
+      if (last() === 'the') out.pop();
+      out.push('sab');
+      i++;
+    } else if (t === 'whole' && n === 'day') {
+      if (last() === 'the') out.pop();
+      out.push('full');
+    } else if (t === 'here' && /^(is|are|was|were|not|isn't|aren't|wasn't)$/.test(last())) out.push('present');
+    else if (t === 'coming' && /^(not|isn't|aren't|wasn't)$/.test(last())) out.push('came');
+    else if (t === 'work' && /^(not|didn't|didnt)$/.test(last())) out.push('came');
+    else if (t === 'worked') {
+      // "worked today" is a day; "worked half a day", "worked 2 hours" say how long
+      let said = false;
+      for (let k = 1; k <= 4 && input[i + k] !== undefined && !isBoundary(input[i + k]); k++) {
+        if (input[i + k] === 'whole' || parseNumberAt(input, i + k) || matchStatusAt(input, i + k)) said = true;
+      }
+      out.push(said ? t : 'came');
+    } else out.push(t);
+  }
+  return out;
+}
+
 export function parse(utterance: string, roster: Worker[]): ParseResult {
-  const tokens = tokenize(utterance).filter((t) => t !== RS && (isBoundary(t) || t === 'aana' || !isFiller(t)));
+  const tokens = canonical(tokenize(utterance).filter((t) => t !== RS && (isBoundary(t) || t === 'aana' || !isFiller(t))));
   const base = parseTokens(tokens, roster);
   if (base.result.query) return base.result;
   const day = analyseDays(tokens, base.trace, {

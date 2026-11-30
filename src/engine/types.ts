@@ -106,6 +106,8 @@ export interface Hisaab {
   net: number;
   /** One line per day for the payslip, oldest first. */
   lines: { date: string; days: number; transcript: string }[];
+  /** Every advance and payment in the period, oldest first, so the worker can check each one. */
+  money?: { date: string; kind: 'advance' | 'payment'; amount: number; transcript: string }[];
 }
 
 /** Public API implemented in src/engine/index.ts. */

@@ -157,11 +157,14 @@ for (const [n, list] of Object.entries(SMALL_ALIASES)) for (const w of list) add
 addSmall('ग्यारा', 11);
 addSmall('बारा', 12);
 addSmall('तेरा', 13);
+// English numbers as Chrome hi-IN writes them (the short ones that sound like Hindi words are left out).
+const EN_DEVANAGARI: Array<[string, number]> = [['थ्री', 3], ['फाइव', 5], ['सिक्स', 6], ['सेवन', 7], ['एट', 8], ['नाइन', 9], ['ट्वेंटी', 20], ['थर्टी', 30], ['फोर्टी', 40], ['फिफ्टी', 50], ['सिक्सटी', 60], ['सेवेंटी', 70], ['एटी', 80], ['नाइंटी', 90]];
+for (const [w, n] of EN_DEVANAGARI) addSmall(w, n);
 
 // Words that are multipliers. "hazaar" is 1000; "hazri" (attendance) has a different key on purpose.
 const MULTIPLIERS = new Map<string, number>();
-for (const w of ['sau', 'saw', 'सौ', 'hundred', 'sao']) MULTIPLIERS.set(phoneticKey(w), 100);
-for (const w of ['hazaar', 'hazar', 'hajar', 'hajaar', 'हज़ार', 'हजार', 'thousand', 'k', 'hazzar', 'hazaaar']) MULTIPLIERS.set(phoneticKey(w), 1000);
+for (const w of ['sau', 'saw', 'सौ', 'hundred', 'sao', 'हंड्रेड']) MULTIPLIERS.set(phoneticKey(w), 100);
+for (const w of ['hazaar', 'hazar', 'hajar', 'hajaar', 'हज़ार', 'हजार', 'thousand', 'थाउजेंड', 'थाउज़ेंड', 'k', 'hazzar', 'hazaaar']) MULTIPLIERS.set(phoneticKey(w), 1000);
 for (const w of ['lakh', 'lac', 'lakhs', 'lacs', 'लाख', 'lack']) MULTIPLIERS.set(phoneticKey(w), 100000);
 for (const w of ['crore', 'karod', 'करोड़', 'cr']) MULTIPLIERS.set(phoneticKey(w), 10000000);
 
@@ -215,8 +218,8 @@ interface Atom {
   end: number;
 }
 
-/** Tea, not six: "chai" sounds like "chhah" ("sau rupaye chai ke" is 100, not 106). */
-const TEA = new Set(['chai', 'chaai', 'chaay', 'cha', 'chaye', 'chaaye']);
+/** Tea, not six: "chai" sounds like "chhah" ("sau rupaye chai ke" is 100, not 106); English "at" is not "aath". */
+const TEA = new Set(['chai', 'chaai', 'chaay', 'cha', 'chaye', 'chaaye', 'at']);
 
 function smallWord(t: string | undefined): number | undefined {
   if (t === undefined || !/^[a-z]/.test(t)) return undefined;
@@ -278,6 +281,11 @@ export function parseNumberAt(tokens: string[], start: number): NumberMatch | nu
   let total = 0;
   let lastMult = Infinity;
   let any = false;
+  if (/^(one|1)$/.test(tokens[start] ?? '') && tokens[start + 1] === 'and') {
+    const h = tokens[start + 2] === 'a' ? start + 3 : start + 2;
+    const m = tokens[h] === 'half' ? multiplierValue(tokens[h + 1]) : undefined;
+    if (m !== undefined) return { value: 1.5 * m, start, end: h + 2 };
+  }
   while (i < tokens.length) {
     const t = tokens[i]!;
     if (any && t === 'and' && atomAt(tokens, i + 1)) {

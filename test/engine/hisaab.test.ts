@@ -111,7 +111,7 @@ describe('computeHisaab', () => {
 
   it('handles an empty ledger', () => {
     expect(computeHisaab(KUMAR, [], '2026-11-22', '2026-11-28')).toEqual({
-      workerId: 'w02', from: '2026-11-22', to: '2026-11-28', days: 0, dailyRate: 700, gross: 0, advances: 0, payments: 0, net: 0, lines: [],
+      workerId: 'w02', from: '2026-11-22', to: '2026-11-28', days: 0, dailyRate: 700, gross: 0, advances: 0, payments: 0, net: 0, lines: [], money: [],
     });
   });
 

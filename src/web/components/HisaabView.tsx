@@ -111,6 +111,13 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
 
       {hisaab && (
         <>
+          <div className="net" role="status">
+            <span className="net-label">
+              Dena hai <span className="sub">Net payable</span>
+            </span>
+            <span className="net-amount">{formatRupee(hisaab.net)}</span>
+          </div>
+
           <dl className="sheet" aria-live="polite">
             <div className="sheet-row">
               <dt>Din</dt>
@@ -128,18 +135,13 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
               <dt>Advance kata</dt>
               <dd>-{formatRupee(hisaab.advances)}</dd>
             </div>
-            <div className="sheet-row sheet-minus">
-              <dt>Pehle diya</dt>
-              <dd>-{formatRupee(hisaab.payments)}</dd>
-            </div>
+            {hisaab.payments > 0 && (
+              <div className="sheet-row sheet-minus">
+                <dt>Pehle diya</dt>
+                <dd>-{formatRupee(hisaab.payments)}</dd>
+              </div>
+            )}
           </dl>
-
-          <div className="net" role="status">
-            <span className="net-label">
-              Dena hai <span className="sub">Net payable</span>
-            </span>
-            <span className="net-amount">{formatRupee(hisaab.net)}</span>
-          </div>
 
           <div className="action-row">
             <button type="button" className="btn btn-primary" onClick={() => void speak(engine.speakHisaab(hisaab, worker))}>
@@ -170,6 +172,21 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
             </details>
           ) : (
             <p className="empty">Is period mein koi hazri nahi.</p>
+          )}
+
+          {hisaab.money && hisaab.money.length > 0 && (
+            <details className="days-list" open>
+              <summary>Advance aur payment ({hisaab.money.length})</summary>
+              <ul>
+                {hisaab.money.map((m, i) => (
+                  <li key={`${m.date}-${i}`}>
+                    <span className="dl-date">{formatDateShort(m.date)}</span>
+                    <span className="dl-days">{formatRupee(m.amount)} {m.kind}</span>
+                    <q className="dl-said">{m.transcript}</q>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </>
       )}

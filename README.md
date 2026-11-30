@@ -1,20 +1,26 @@
 # Munshi: bolo din, saaf hisaab
 
-**A labour contractor speaks his crew's day in Hinglish, and every worker gets a clear payslip on payday.**
+**A labour contractor says his whole crew's day in one Hinglish sentence, says "haan", and every worker can get a payslip that quotes his words.**
 No API key needed: `docker compose up`, then open http://localhost:8080.
 
+<!-- TODO Abhishek: add the YouTube demo link here as the first bullet once it is uploaded -->
 - Live demo (browser-only mode, no server): https://abhi-0404.github.io/munshi-thekedar/
 - Theme: Livelihoods and small business. Scaler x Wispr Flow "India Runs on Voice", Round 2.
 
+<p>
+  <img src="docs/img/cards-readback.png" width="240" alt="Hindi read-back with Haan and Nahi buttons, and the crew cards filled in from one sentence">
+  <img src="docs/img/hisaab.png" width="240" alt="Payday hisaab for Ramesh Kumar: 6.5 days, advance deducted, Rs 3,050 to pay">
+</p>
+
 ## The problem
-Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every evening he writes attendance and cash advances in a paper diary. On Saturday the diary and the workers' memory disagree: *"Saheb, maine chhe din kiye the." "Diary mein paanch likha hai."* Small contractors across India have this fight every single week. Typing 18 names on a phone at the end of a dusty day is exactly why they still use a diary. Munshi changes one habit only: Santosh already says the day out loud, now he says it to the phone. The 30-second evening entry is the daily habit, and Saturday's payslip is the payoff.
+Santosh is a composite persona built from public reporting, not an interviewed customer. He runs 18 daily-wage workers on two sites in Indore. Every evening he writes attendance and cash advances in a paper diary. On Saturday the diary and the workers' memory disagree: *"Saheb, maine chhe din kiye the." "Diary mein paanch likha hai."* Any contractor paying a crew from a diary can face this argument on payday. Typing 18 names on a phone at the end of a dusty day is exactly why they still use a diary. Munshi changes one habit only: Santosh already says the day out loud, now he says it to the phone. The 30-second evening entry is the daily habit, and Saturday's payslip is the payoff.
 
 ## The one core flow (all by voice)
 1. Tap the mic and speak the whole day: *"Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din."*
 2. All 18 cards fill in at once. Raju turns red, and Suresh's *aadha* is struck through and replaced by *poora din*.
 3. Munshi reads it back in Hindi: *"आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?"* You say **"haan"** and it is saved.
 4. *"Ramesh ko dedh hazaar advance diya."* There are two Rameshes, so Munshi asks *"दो रमेश हैं। रमेश यादव या रमेश कुमार?"* and you answer *"Kumar wala"*.
-5. On payday you say *"Ramesh Kumar ka hafte ka hisaab."* "This week" is the last 7 days including today, so it gives the same answer on any weekday. On the sample crew, after the steps above, Ramesh Kumar has 6.5 days at Rs 700 = Rs 4,550, minus the Rs 1,500 advance = **Rs 3,050 to pay** (5.5 days and Rs 2,350 if today's line is not saved yet). Munshi speaks the days, rate, advance and net amount, and sends a **WhatsApp payslip** that quotes each day's spoken line.
+5. On payday you say *"Ramesh Kumar ka hafte ka hisaab."* "This week" is the last 7 days including today, so it gives the same answer on any weekday. On the sample crew, after the steps above, Ramesh Kumar has 6.5 days at Rs 700 = Rs 4,550, minus the Rs 1,500 advance = **Rs 3,050 to pay** (5.5 days and Rs 2,350 if today's line is not saved yet). Munshi speaks the days, rate, advance and net amount, and opens WhatsApp with a **payslip** ready to send. It lists each day and each advance with its date and spoken line. Note that a quoted line can name other workers too.
 
 ## How it maps to the brief
 
@@ -25,7 +31,10 @@ Santosh runs a crew of 18 daily-wage workers on two sites in Indore. Every eveni
 | One core flow, end to end | speak, then cards, then read-back, then "haan", then hisaab, then payslip | `test/web/session.test.ts` |
 | Starts with no secret keys | Browser speech plus a rules engine. Sarvam features show "Sarvam: key not set" | `docker compose up` on a fresh clone |
 | Messy, code-mixed speech | Devanagari and Roman Hinglish, Hindi number words, mid-sentence corrections | `docs/ACCURACY.md` |
-| Works with Wispr Flow | Any text box in the app accepts Wispr Flow dictation, and it runs through the same parser as the mic | Demo video |
+| One narrow use case | From the crew's spoken day to the payslip | The core flow above |
+| Works with Wispr Flow | Any text box accepts dictated text, and it runs through the same parser as the mic; not yet measured with Wispr Flow | Text box on the Aaj tab |
+| A few real users should finish the task unaided | Not done yet | Not yet checked, below |
+<!-- TODO Abhishek: replace "Not done yet" with the real count, and the Flow row with the real result, if you test them. Add a row on the coding tool and Wispr Flow as build tools only if you write it yourself and it is true. -->
 
 ## Run it
 ```bash
@@ -35,7 +44,7 @@ Without Docker (Node 22.18+ or 24, pnpm):
 ```bash
 pnpm install
 pnpm build && pnpm start     # http://localhost:8080
-pnpm test                    # 1249 unit and API tests
+pnpm test                    # 1375 unit and API tests
 pnpm test:e2e                # 42 Playwright browser tests (phone and desktop)
 node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
@@ -69,11 +78,14 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
 - No LLM is required. Optional cloud speech never blocks the core flow.
 
 ## Proof
-- **1291 automated tests**: 1032 engine, 63 server API, 154 web flow, plus 42 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
-- **Parser accuracy** on a 544-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 541 of 544 exact on the current corpus. **The honest figure is about 90%:** on batches written after the parser was built, the first runs scored 93.9%, 92.9% and, after the past-day features, 88.3%. One more batch was written before those features existed (first run 20.3%) and is a development set. See [docs/ACCURACY.md](docs/ACCURACY.md).
+- **1417 automated tests**: 1158 engine, 63 server API, 154 web flow, plus 42 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
+- **Parser accuracy** on a 594-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 591 of 594 exact on the current corpus. First runs on later batches: B 93.9%, C 92.9%, F 88.3%. Two batches aimed at known gaps or unbuilt features scored far lower at first (D 4/34 = 11.8%, E 16/79 = 20.3%) and are now regression sets. **Our estimate for typed lines of supported kinds is about 90%.** New phrasings can score much lower. See [docs/ACCURACY.md](docs/ACCURACY.md).
 - All corpus text is typed. Real speech recognition adds its own errors, which is why read-back and "haan" exist.
 
 ## Not yet checked
+- No one outside the team has used it unaided yet.
+<!-- TODO Abhishek: replace with real results if tests happen -->
+- Weekly hisaab counts only the last 7 days. Unrecovered older advances are not carried forward; the "Sab" (all time) view includes them.
 - Real-speech accuracy through Chrome hi-IN and Wispr Flow on a set of recorded clips.
 - Sarvam speech-to-text and text-to-speech against the live API (the request shapes follow Sarvam's docs and are tested with a fake server).
 - Long-term use on low-end Android phones (only tested on recent Chrome).
@@ -91,8 +103,8 @@ docs/          API contract, accuracy report, deck, demo script
 
 ## Who pays, and what it depends on
 - **Pricing:** free up to 10 workers. Pro is Rs 99 a month for more than 10 workers and saved payslip history (planned; billing is not built yet). Later, referral fees from wage-advance and microloan partners who lend against verified attendance.
-- **Dependencies:** Chrome speech can be replaced by typing, Wispr Flow or Sarvam. Sarvam is optional and capped. WhatsApp links can be replaced by the share sheet. Hosting is a single Docker image on a small VPS.
-- **Related apps:** Haazri, RozHisab and Pakki Zubaan are worker-side records. Munshi is the contractor side, the one who pays, and the two are complementary.
+- **Dependencies:** Chrome speech (free, no SLA, audio is processed by Google) can be replaced by typing, dictation or Sarvam. Sarvam is off without a key; usage caps are planned, not built. If the WhatsApp link fails, the Copy button works today; a share sheet is planned. The server is one contractor per install with no login, so keep it off the open internet.
+- **Related apps:** Haazri, RozHisab and Pakki Zubaan are worker-side records. [Hazri Khata](https://github.com/Animesh0764/hackathon-hazri-khata) is also employer-side. Munshi's focus is a construction crew marked in one sentence, with a payslip quoting the contractor's words.
 
 ---
 Built by Abhishek Kumar.

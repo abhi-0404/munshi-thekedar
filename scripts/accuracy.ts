@@ -22,7 +22,7 @@ export interface CorpusItem {
   text: string;
   script: 'latin' | 'devanagari' | 'mixed';
   category: string;
-  batch: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+  batch: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
   expected: {
     actions: ExpectedAction[];
     ambiguities: string[];
@@ -183,7 +183,13 @@ function main(): void {
   md.push('  First run: 53/60 (88.3%). Of the seven failures two would have saved a wrong value ("paanch paanch sau" as 5 rupees, and a');
   md.push('  missed "galti se bol diya" correction), one saved the named workers but not the rest, and four saved nothing.');
   md.push('  Four were then fixed generally; three that save nothing are left failing.');
-  md.push('- So the honest expectation on unseen Hinglish of the older kinds is about 88% to 93% (batches B, C and F), not 100%; brand-new features score far lower on first contact');
+  md.push('- A second independent review (about 800 lines) then found 15 kinds of wrong saves, mostly in English and in Chrome style Devanagari.');
+  md.push('  All are fixed or refused; the lines are in test/engine/review2.test.ts.');
+  md.push('- Batch G (50 utterances: 25 as Wispr Flow writes them, 25 as Chrome hi-IN writes them) was written after those fixes and run once');
+  md.push('  before any tuning. First run: 49/50 exact (98.0%), 1 wrong save, 0 refusals. The miss ("Manoj left at noon, so half a day for Manoj"');
+  md.push('  kept a full day) was then fixed generally. The batch was written by the author of those fixes, who knows what the parser');
+  md.push('  supports, so it flatters the parser; a stranger would score lower.');
+  md.push('- So the honest expectation on unseen Hinglish of the older kinds is about 88% to 93% (batches B, C and F; batch G is higher but kinder), not 100%; brand-new features score far lower on first contact');
   md.push('  (batch E: 20.3%) until the cases they expose are generalised.');
   md.push('- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words); the real-speech accuracy');
   md.push('  of Chrome and Wispr Flow is measured separately and is not in this table.');

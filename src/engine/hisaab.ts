@@ -15,6 +15,7 @@ export function computeHisaab(worker: Worker, entries: Entry[], from: string, to
   const latest = new Map<string, { entry: Entry; days: number }>();
   let advances = 0;
   let payments = 0;
+  const money: NonNullable<Hisaab['money']> = [];
   for (const e of entries) {
     const a = e.action;
     if (a.workerId !== worker.id) continue;
@@ -24,8 +25,10 @@ export function computeHisaab(worker: Worker, entries: Entry[], from: string, to
       if (!cur || e.createdAt >= cur.entry.createdAt) latest.set(e.date, { entry: e, days: a.days });
     } else if (a.kind === 'advance') {
       advances += a.amount;
+      money.push({ date: e.date, kind: a.kind, amount: a.amount, transcript: e.transcript });
     } else {
       payments += a.amount;
+      money.push({ date: e.date, kind: a.kind, amount: a.amount, transcript: e.transcript });
     }
   }
   const lines = [...latest.entries()]
@@ -46,5 +49,6 @@ export function computeHisaab(worker: Worker, entries: Entry[], from: string, to
     payments,
     net: round2(gross - advances - payments),
     lines,
+    money: money.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)),
   };
 }

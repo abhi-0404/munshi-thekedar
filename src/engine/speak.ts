@@ -236,6 +236,9 @@ function fmtDays(d: number): string {
 }
 
 /** Plain-text WhatsApp payslip quoting each day's spoken line. */
+/** In the payslip footer: a worker or another contractor who gets the message can open the app. */
+const APP_LINK = 'https://abhi-0404.github.io/munshi-thekedar/';
+
 export function payslipText(h: Hisaab, worker: Worker, contractorName: string): string {
   const lines: string[] = [];
   lines.push('*Munshi hisaab*');
@@ -251,6 +254,13 @@ export function payslipText(h: Hisaab, worker: Worker, contractorName: string): 
     }
     lines.push('');
   }
+  if (h.money?.length) {
+    lines.push('Advance aur payment:');
+    for (const m of h.money) {
+      lines.push(`${dayWithWeekday(m.date)}: ${m.kind} ${formatRupees(m.amount)}${m.transcript.trim() ? ' - ' + quote(m.transcript) : ''}`);
+    }
+    lines.push('');
+  }
   lines.push(`Kul din: ${fmtDays(h.days)}`);
   lines.push(`Rate: ${formatRupees(h.dailyRate)} per din`);
   lines.push(`Kamai: ${formatRupees(h.gross)}`);
@@ -261,5 +271,6 @@ export function payslipText(h: Hisaab, worker: Worker, contractorName: string): 
   else lines.push(`*Zyada diya gaya: ${formatRupees(-h.net)}*`);
   lines.push('');
   lines.push('Munshi se bheja gaya');
+  lines.push(APP_LINK);
   return lines.join('\n');
 }

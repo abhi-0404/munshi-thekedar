@@ -18632,5 +18632,1824 @@
    ],
    "ambiguities": []
   }
+ },
+ {
+  "id": "c546",
+  "text": "Raju and Suresh were absent today.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c547",
+  "text": "Everybody came today. Manoj left at noon, so half a day for Manoj.",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c548",
+  "text": "Please mark Imran as present.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c549",
+  "text": "Pappu did a double shift today.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 2
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c550",
+  "text": "Give Deepak an advance of ₹2,000.",
+  "script": "latin",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w10",
+     "amount": 2000
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c551",
+  "text": "Paid Sunita Rs. 1,200 today.",
+  "script": "latin",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w07",
+     "amount": 1200
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c552",
+  "text": "Vikram worked one and a half days.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c553",
+  "text": "Mohan and Gopal worked half a day each.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 0.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c554",
+  "text": "Ajay was on leave. Bablu was present.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c555",
+  "text": "All workers came except Lakhan and Shyam.",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c556",
+  "text": "Kamla borrowed 300 rupees.",
+  "script": "latin",
+  "category": "negative",
+  "batch": "G",
+  "expected": {
+   "actions": [],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c557",
+  "text": "Aaj sab aaye, sirf Vikram nahi aaya.",
+  "script": "latin",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c558",
+  "text": "Manoj ko ₹700 kharchi di.",
+  "script": "latin",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w06",
+     "amount": 700
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c559",
+  "text": "Suresh ne aaj dedh hazri ki.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c560",
+  "text": "Gopal ko 1,500 rupaye advance de diye.",
+  "script": "latin",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w14",
+     "amount": 1500
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c561",
+  "text": "Aaj Imran aur Bablu ki chhutti thi.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 0
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c562",
+  "text": "Ramesh Yadav poora din, Ramesh Kumar aadha din.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 0.5
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c563",
+  "text": "Deepak aadhe din ke liye aaya tha.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c564",
+  "text": "Mohan ko payment kiya, 4,000 rupees.",
+  "script": "latin",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w09",
+     "amount": 4000
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c565",
+  "text": "Kal Sunita nahi aayi thi.",
+  "script": "latin",
+  "category": "past-day",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 0
+    }
+   ],
+   "ambiguities": [],
+   "dayOffset": -1
+  }
+ },
+ {
+  "id": "c566",
+  "text": "Ajay, Pappu aur Raju aaye, baaki sab chhutti par the.",
+  "script": "latin",
+  "category": "rest-absent",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c567",
+  "text": "Raju took a 500 rupee advance and Suresh took 300.",
+  "script": "latin",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w04",
+     "amount": 500
+    },
+    {
+     "kind": "advance",
+     "workerId": "w03",
+     "amount": 300
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c568",
+  "text": "Yesterday Gopal worked a full day.",
+  "script": "latin",
+  "category": "past-day",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1
+    }
+   ],
+   "ambiguities": [],
+   "dayOffset": -1
+  }
+ },
+ {
+  "id": "c569",
+  "text": "Shyam ka half day laga do.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c570",
+  "text": "Lakhan came late but worked the full day.",
+  "script": "latin",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c571",
+  "text": "आज सब लोग आए हैं",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c572",
+  "text": "आज मनोज और दीपक नहीं आए",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c573",
+  "text": "सुनीता आधा दिन आई",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c574",
+  "text": "पप्पू को 1000 रुपए एडवांस दिया",
+  "script": "devanagari",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w05",
+     "amount": 1000
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c575",
+  "text": "विक्रम की डेढ़ हाजिरी लगा दो",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c576",
+  "text": "आज सिर्फ गोपाल और मोहन आए",
+  "script": "devanagari",
+  "category": "rest-absent",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c577",
+  "text": "इमरान छुट्टी पर है",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 0
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c578",
+  "text": "रमेश कुमार को दो हजार रुपए दिए",
+  "script": "devanagari",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w02",
+     "amount": 2000
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c579",
+  "text": "बबलू हाफ डे",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c580",
+  "text": "अजय को 300 की खर्ची दी",
+  "script": "devanagari",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w12",
+     "amount": 300
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c581",
+  "text": "कल सुरेश ने पूरा दिन काम किया",
+  "script": "devanagari",
+  "category": "past-day",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1
+    }
+   ],
+   "ambiguities": [],
+   "dayOffset": -1
+  }
+ },
+ {
+  "id": "c582",
+  "text": "परसों लखन नहीं आया था",
+  "script": "devanagari",
+  "category": "past-day",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 0
+    }
+   ],
+   "ambiguities": [],
+   "dayOffset": -2
+  }
+ },
+ {
+  "id": "c583",
+  "text": "आज बारिश थी कोई नहीं आया",
+  "script": "devanagari",
+  "category": "rest-absent",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 0,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c584",
+  "text": "सब आ गए बस श्याम नहीं आया",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c585",
+  "text": "राजू आया सुरेश आधा दिन पप्पू नहीं आया",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0.5
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c586",
+  "text": "कमला को ढाई सौ रुपए दिए",
+  "script": "devanagari",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w08",
+     "amount": 250
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c587",
+  "text": "दीपक ने साढ़े तीन सौ एडवांस लिया",
+  "script": "devanagari",
+  "category": "advance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "advance",
+     "workerId": "w10",
+     "amount": 350
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c588",
+  "text": "मोहन प्रेजेंट गोपाल अब्सेंट",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c589",
+  "text": "रमेश को 800 एडवांस दिया",
+  "script": "devanagari",
+  "category": "ambiguity",
+  "batch": "G",
+  "expected": {
+   "actions": [],
+   "ambiguities": [
+    "ramesh"
+   ]
+  }
+ },
+ {
+  "id": "c590",
+  "text": "राजू आधा दिन नहीं नहीं पूरा दिन",
+  "script": "devanagari",
+  "category": "correction",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 1,
+     "correction": {
+      "from": 0.5,
+      "to": 1,
+      "cue": "nahin nahin"
+     }
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c591",
+  "text": "विक्रम और अजय फुल डे",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c592",
+  "text": "मनोज को 500 का भुगतान किया",
+  "script": "devanagari",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w06",
+     "amount": 500
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c593",
+  "text": "संतोष डबल हाजिरी",
+  "script": "devanagari",
+  "category": "attendance",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 2
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c594",
+  "text": "सुरेश और राजू को छोड़कर सब आए",
+  "script": "devanagari",
+  "category": "sab-aaye",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "attendance",
+     "workerId": "w04",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w03",
+     "days": 0
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w01",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w02",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w05",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w06",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w07",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w08",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w09",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w10",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w11",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w12",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w13",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w14",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w15",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w16",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w17",
+     "days": 1,
+     "implicit": true
+    },
+    {
+     "kind": "attendance",
+     "workerId": "w18",
+     "days": 1,
+     "implicit": true
+    }
+   ],
+   "ambiguities": []
+  }
+ },
+ {
+  "id": "c595",
+  "text": "लखन को पेमेंट 1500",
+  "script": "devanagari",
+  "category": "payment",
+  "batch": "G",
+  "expected": {
+   "actions": [
+    {
+     "kind": "payment",
+     "workerId": "w17",
+     "amount": 1500
+    }
+   ],
+   "ambiguities": []
+  }
  }
 ]

@@ -35,7 +35,7 @@ export function isNahiToken(token: string | undefined): boolean {
 }
 
 export function isCameToken(token: string | undefined): boolean {
-  return token !== undefined && CAME.has(phoneticKey(token));
+  return token !== undefined && token !== 'at' && CAME.has(phoneticKey(token));
 }
 
 /**
@@ -57,6 +57,7 @@ function unitAt(tokens: string[], i: number): number {
   if (GALTI.has(k)) return SE.has(phoneticKey(tokens[i + 1] ?? '')) ? 2 : 1;
   if (I.has(k) && MEAN.has(phoneticKey(tokens[i + 1] ?? ''))) return 2;
   if (NO.has(k) && t === 'no' && tokens[i + 1] === 'no') return 2;
+  if (t === 'no' && tokens[i + 1] === SOFT) return 1; // "500, no, 700"
   if (NO.has(k) && t !== 'no' && NO.has(phoneticKey(tokens[i + 1] ?? '')) && tokens[i + 1] !== 'no') return 2; // "na na"
   if (ARRE.has(k)) {
     const nx = tokens[i + 1] === SOFT ? i + 2 : i + 1;

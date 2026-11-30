@@ -156,7 +156,7 @@ export interface MatchOptions {
 /** Match a roster name starting at token i, preferring the longest span of tokens. */
 export function matchNameAt(tokens: string[], i: number, index: RosterIndex, opts: MatchOptions = {}): NameMatch | null {
   const first = tokens[i];
-  if (first === undefined || !/^[a-z]/.test(first)) return null;
+  if (first === undefined || !/^[a-z]/.test(first) || /n't$/.test(first)) return null;
   let best: { n: number; cands: Candidate[] } | null = null;
   for (let n = 3; n >= 1; n--) {
     const win: string[] = [];

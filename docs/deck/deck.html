@@ -49,6 +49,7 @@ li { margin-bottom: 7px; }
 .mono { font-family: Consolas, "Courier New", monospace; font-size: 18px; }
 .small { font-size: 20px; }
 .tiny { font-size: 17px; color: #334155; }
+.row { border-left: 5px solid #1d4ed8; padding: 1px 0 1px 14px; margin: 0 0 9px 0; font-size: 20px; line-height: 1.32; }
 .est { font-style: italic; color: #92400e; }
 table { border-collapse: collapse; width: 100%; }
 th, td { border: 1.5px solid #94a3b8; padding: 8px 12px; text-align: left; vertical-align: top; font-size: 20px; line-height: 1.32; }
@@ -72,18 +73,19 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
 <!-- 1. Title -->
 <section class="slide dark" style="padding-top:70px">
   <p class="kicker">Scaler x Wispr Flow "India Runs on Voice" &middot; Round 2 &middot; Livelihoods and small business</p>
-  <h1 style="font-size:132px;font-weight:800;letter-spacing:-2px;margin-top:26px">Munshi</h1>
+  <h1 style="font-size:112px;font-weight:800;letter-spacing:-2px;margin-top:14px">Munshi</h1>
   <p style="font-size:54px;font-weight:700;color:#fbbf24;margin:4px 0 28px 0">Bolo din, saaf hisaab.</p>
-  <p style="font-size:29px;line-height:1.38;max-width:1080px;margin-bottom:26px">A labour contractor speaks his crew's day in Hinglish. The app writes it down only after he says <b>haan</b>. On payday, every worker gets a payslip on WhatsApp that quotes what was said on each day.</p>
+  <p style="font-size:29px;line-height:1.38;max-width:1080px;margin-bottom:26px">A labour contractor speaks his crew's day in Hinglish. The app writes it down only after he says <b>haan</b>. On payday, every worker can get a WhatsApp payslip that quotes what was said on each day.</p>
+  <p style="font-size:20px;color:#e2e8f0;max-width:1120px;margin-bottom:16px">This deck covers: 1. Problem. 2. Solution. 3. Users and addressable market. 4. Third-party dependencies, with cost and availability risks. 5. Business model. 6. Go-to-market.</p>
   <p style="font-size:22px;color:#e2e8f0;margin-bottom:6px">Built by <b>Abhishek Kumar</b></p>
   <p style="font-size:20px;color:#e2e8f0;margin-bottom:6px">No API key needed to run: <span class="mono">docker compose up</span></p>
   <p style="font-size:20px;color:#e2e8f0">https://github.com/abhi-0404/munshi-thekedar</p>
-  <div class="foot"><span>Munshi means the contractor's clerk.</span><span>1 / 10</span></div>
+  <div class="foot"><span>Munshi means the contractor's clerk.</span><span>1 / 11</span></div>
 </section>
 
 <!-- 2. Problem -->
 <section class="slide">
-  <p class="kicker">1. The problem</p>
+  <p class="kicker">1. Problem</p>
   <h2>Every Saturday, the same argument about how many days.</h2>
   <div class="cols">
     <div class="col" style="flex:1.25">
@@ -97,7 +99,7 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
     </div>
     <div class="col">
       <div class="card amber" style="margin-bottom:14px">
-        <p class="tiny" style="margin:0 0 4px 0">Payday, as it happens today</p>
+        <p class="tiny" style="margin:0 0 4px 0">Payday, dramatised</p>
         <p class="say" style="margin:0 0 8px 0">Worker: "Saheb, maine chhe din kiye the."</p>
         <p class="say" style="margin:0">Santosh: "Diary mein paanch likha hai."</p>
       </div>
@@ -105,73 +107,74 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
       <p class="tiny est">Santosh is a composite persona built from public reporting, not an interview. Rates are illustrative.</p>
     </div>
   </div>
-  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>2 / 10</span></div>
+  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>2 / 11</span></div>
 </section>
 
 <!-- 3. Solution -->
 <section class="slide">
-  <p class="kicker">1. The solution: one core voice flow</p>
+  <p class="kicker">2. Solution: one core voice flow</p>
   <h2>Say the day. Say haan. Payday is settled.</h2>
-  <table>
-    <tr><th style="width:150px">Step</th><th>What is said and what the app does (sample crew of 18, two named Ramesh)</th></tr>
-    <tr><td><b>1. Speak</b></td><td><span class="say">"Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din."</span> Cards fill in: 17 present, Raju off, the half day for Suresh struck through and replaced.</td></tr>
-    <tr><td><b>2. Read-back</b></td><td>The app says in Hindi: <span class="hi">"आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?"</span> He says <span class="say">"Haan."</span> Nothing is saved before that.</td></tr>
-    <tr><td><b>3. Ask, never guess</b></td><td><span class="say">"Ramesh ko dedh hazaar advance diya."</span> App: <span class="hi">"दो रमेश हैं। रमेश यादव या रमेश कुमार?"</span> <span class="say">"Kumar wala."</span> Read-back: <span class="hi">"रमेश कुमार, एक हज़ार पाँच सौ एडवांस। सही है?"</span> <span class="say">"Haan."</span></td></tr>
-    <tr><td><b>4. Payday</b></td><td><span class="say">"Ramesh Kumar ka hafte ka hisaab."</span> The app speaks the total and shows the payslip. One tap on "WhatsApp payslip" sends it to the worker.</td></tr>
-  </table>
+  <p class="row"><b>Step 1, speak.</b> <span class="say">"Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din."</span> All 18 cards fill in: 17 present, Raju off, and the half day for Suresh struck through and replaced.</p>
+  <p class="row"><b>Step 2, read-back.</b> The app says in Hindi: <span class="hi">"आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?"</span> He says <span class="say">"Haan."</span> Nothing is saved before that.</p>
+  <p class="row"><b>Step 3, ask, never guess.</b> <span class="say">"Ramesh ko dedh hazaar advance diya."</span> App: <span class="hi">"दो रमेश हैं। रमेश यादव या रमेश कुमार?"</span> <span class="say">"Kumar wala."</span> Read-back: <span class="hi">"रमेश कुमार, एक हज़ार पाँच सौ एडवांस। सही है?"</span> <span class="say">"Haan."</span></p>
+  <p class="row"><b>Step 4, payday.</b> <span class="say">"Ramesh Kumar ka hafte ka hisaab."</span> The app speaks the total and shows the payslip. "WhatsApp payslip" opens WhatsApp with the text ready, and he taps send.</p>
   <div class="cols" style="margin-top:14px">
     <div class="col card green" style="flex:1.1">
       <h3>The worker's payslip (sample week)</h3>
-      <p class="small" style="margin:0">Each day is listed with the original spoken line, for example <i>dedh hazri - "sab aaye, Ramesh Kumar dedh hazri..."</i>. Totals after today's "sab aaye" line (as in the video): 6.5 days at Rs 700 = Rs 4,550; advance cut Rs 1,500; <b>Dena hai: Rs 3,050</b>.</p>
+      <p class="small" style="margin:0">Each day and each advance is listed with its date and the original spoken line. Totals after today's "sab aaye" line (as in the video): 6.5 days at Rs 700 = Rs 4,550; advance cut Rs 1,500; <b>Dena hai: Rs 3,050</b>.</p>
     </div>
     <div class="col card blue">
       <h3>Also handled</h3>
       <p class="small" style="margin:0">Hinglish numbers and days ("dedh hazaar", "saadhe paanch din"), self-corrections ("nahi nahi"), Devanagari and Roman script, misspelt names, and payments.</p>
     </div>
   </div>
-  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>3 / 10</span></div>
+  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>3 / 11</span></div>
 </section>
 
 <!-- 4. Who and how many -->
 <section class="slide">
-  <p class="kicker">2. Who it is for, and the addressable market</p>
+  <p class="kicker">3. Users and addressable market</p>
   <h2>The contractor pays and speaks. The workers receive.</h2>
   <div class="cols">
     <div class="col" style="flex:1.1">
       <h3>Users</h3>
       <ul class="small">
         <li><b>Pays and speaks:</b> small labour contractors (thekedars) with about 5 to 30 daily-wage workers. One phone, Hindi or Hinglish, no accountant.</li>
-        <li><b>Receives:</b> the workers. Each gets a payslip on WhatsApp, with no app to install.</li>
+        <li><b>Receives:</b> the workers. Each can get a payslip on WhatsApp, with no app to install.</li>
         <li><b>First market:</b> construction labour in Indore, then other Hindi-belt cities.</li>
       </ul>
-      <h3 style="margin-top:12px">How many (estimates, not measured)</h3>
+      <h3 style="margin-top:12px">Addressable market (estimates, not measured)</h3>
       <ul class="small">
         <li class="est">Construction workers: about 5.65 crore are registered with state construction welfare boards (as of 31 Mar 2024, Ministry of Labour reply in the Rajya Sabha, 25 Jul 2024). More are not registered.</li>
-        <li class="est">Small labour contractors: several lakh. Our own estimate; no official count exists.</li>
-        <li class="est">Addressable market (estimate): up to 28 lakh crews of 20. If 1 in 10 paid Rs 99 a month, about Rs 33 crore a year.</li>
+        <li class="est">Total addressable market (upper bound): 5.65 crore registered workers / 20 per crew = about 28 lakh crews, if all worked in such crews, which they do not.</li>
+        <li class="est">Serviceable market: we assume 3 lakh small contractors (no official count exists). At Rs 99 a month that is about Rs 36 crore a year at full adoption. At 10% adoption: 30,000 contractors, about Rs 3.6 crore a year.</li>
+        <li class="est">First target: 10 contractors in Indore.</li>
       </ul>
     </div>
-    <div class="col">
-      <h3>Who else is here, honestly</h3>
-      <table>
-        <tr><th>Product</th><th>Whose side</th></tr>
-        <tr><td>Haazri</td><td>The mason logs his own day</td></tr>
-        <tr><td>RozHisab AI</td><td>The worker logs his own wages</td></tr>
-        <tr><td>Pakki Zubaan</td><td>The worker records his promised rate</td></tr>
-        <tr><td><b>Munshi</b></td><td><b>The contractor who pays, with the whole roster</b></td></tr>
-      </table>
-      <p class="small" style="margin-top:10px">These are complementary. A worker's own log and Munshi's payslip can be checked against each other. We do not claim nobody else does wages. We claim the paying side is a different customer.</p>
-    </div>
   </div>
-  <div class="foot"><span>Competitor facts from public GitHub READMEs, 26-28 Nov 2026</span><span>4 / 10</span></div>
+  <div class="foot"><span>Worker count: Ministry of Labour reply, Rajya Sabha, 25 Jul 2024</span><span>4 / 11</span></div>
 </section>
 
-<!-- 5. How it works -->
+<!-- 5. Alternatives -->
 <section class="slide">
-  <p class="kicker">How it works with no key</p>
+  <p class="kicker">3. Users and addressable market: alternatives</p>
+  <h2>Who else is here, honestly.</h2>
+  <p class="row"><b>The paper diary.</b> The real incumbent. Free and familiar, but the worker holds no copy.</p>
+  <p class="row"><b>Haazri</b> (worker side). The mason logs his own day.</p>
+  <p class="row"><b>RozHisab AI</b> (worker side). The worker logs his own wages.</p>
+  <p class="row"><b>Pakki Zubaan</b> (worker side). The worker records his promised rate.</p>
+  <p class="row"><b>Hazri Khata</b> (employer side). Small employers, attendance and advances. The closest to Munshi; it also has voice setup and a listening link for the worker.</p>
+  <p class="row" style="border-color:#15803d"><b>Munshi's difference:</b> a whole construction crew (18 workers in the sample) marked from one sentence, and a payslip that quotes it.</p>
+  <p class="small" style="margin-top:14px">The worker-side apps are complementary: a worker's own log and Munshi's payslip can be checked against each other. We do not claim to be the only wage ledger.</p>
+  <div class="foot"><span>Competitor facts from public GitHub READMEs, 26-30 Nov 2026</span><span>5 / 11</span></div>
+</section>
+
+<!-- 6. How it works -->
+<section class="slide">
+  <p class="kicker">2. Solution: how it works with no key</p>
   <h2>It runs with nothing set: no key, no LLM, no account.</h2>
   <div class="flow">
-    <div class="box"><b>1. Voice in</b>Chrome Web Speech (hi-IN). Or the typed box, or Wispr Flow dictating into it. Sarvam Saaras if a key is set.</div>
+    <div class="box"><b>1. Voice in</b>Chrome Web Speech (hi-IN). Or a text box that accepts typed or dictated text. Sarvam Saaras if a key is set.</div>
     <div class="arrow">&rarr;</div>
     <div class="box g"><b>2. Hinglish engine</b>Deterministic TypeScript rules, in the browser. Numbers, roster fuzzy match, corrections.</div>
     <div class="arrow">&rarr;</div>
@@ -179,7 +182,7 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
     <div class="arrow">&rarr;</div>
     <div class="box"><b>4. Store</b>Server: node:http + node:sqlite. Or browser only, on this phone.</div>
     <div class="arrow">&rarr;</div>
-    <div class="box g"><b>5. Hisaab</b>Net total spoken, payslip sent by wa.me link.</div>
+    <div class="box g"><b>5. Hisaab</b>Net total spoken, payslip opened in WhatsApp by link.</div>
   </div>
   <div class="cols">
     <div class="col">
@@ -197,59 +200,52 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>5 / 10</span></div>
+  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>6 / 11</span></div>
 </section>
 
 <!-- 6. Proof -->
 <section class="slide">
-  <p class="kicker">Proof</p>
-  <h2>1291 tests pass. The honest accuracy figure is about 90%.</h2>
+  <p class="kicker">2. Solution: proof</p>
+  <h2>1417 tests pass. Typed accuracy is about 90%.</h2>
   <div class="cols">
     <div class="col" style="flex:0.8">
       <div class="card green" style="margin-bottom:12px">
-        <div class="big-num">1291</div>
-        <p class="small" style="margin:4px 0 0 0">tests passing: 1249 unit and API tests (engine, corpus, server, voice session) plus 42 Playwright browser tests on phone and desktop. About 6,800 lines of app and server code and 5,100 lines of tests.</p>
+        <div class="big-num">1417</div>
+        <p class="small" style="margin:4px 0 0 0">tests passing: 1375 unit and API tests (engine, corpus, server, voice session) plus 42 Playwright browser tests on phone and desktop. About 7,000 lines of app and server code and 5,300 lines of tests.</p>
       </div>
       <div class="card blue">
-        <div class="big-num" style="color:#1d4ed8">544</div>
+        <div class="big-num" style="color:#1d4ed8">594</div>
         <p class="small" style="margin:4px 0 0 0">Hinglish utterances in the corpus, across 15 categories, from attendance and advances to corrections, past days and "baaki chhutti".</p>
       </div>
     </div>
     <div class="col" style="flex:1.2">
-      <table>
-        <tr><th>Measure</th><th>Result</th></tr>
-        <tr><td>Whole corpus, exact match</td><td>541 / 544. This is a development set: the parser was tuned on it, so 99% overstates.</td></tr>
-        <tr><td>Held-out batch B (written after the parser, first run)</td><td>93 / 99 = 93.9%</td></tr>
-        <tr><td>Held-out batch C (run once, before tuning)</td><td>39 / 42 = 92.9%</td></tr>
-        <tr><td>Batch F (after past-day features, first run)</td><td>53 / 60 = 88.3%</td></tr>
-        <tr><td>Real speech (Chrome mic, Wispr Flow)</td><td><b>Not measured yet.</b> That is why read-back and "haan" exist.</td></tr>
-      </table>
-      <p class="small" style="margin-top:6px"><b>Our expectation on unseen typed Hinglish: about 90%, not 100%.</b> No partial credit.</p>
+      <p class="row"><b>Whole corpus, exact match:</b> 591 / 594. A development set the parser was tuned on, so 99% overstates.</p>
+      <p class="row"><b>First runs on later batches:</b> B 93 / 99 = 93.9%, C 39 / 42 = 92.9%, F 53 / 60 = 88.3%.</p>
+      <p class="row"><b>Two batches aimed at known gaps or unbuilt features</b> scored far lower at first: D 4 / 34 = 11.8%, E 16 / 79 = 20.3%. They are now regression sets.</p>
+      <p class="row"><b>Our estimate</b> for typed lines of supported kinds is about 90%. New phrasings can score much lower.</p>
+      <p class="row" style="border-color:#b45309"><b>Real speech (Chrome mic, Wispr Flow):</b> not measured yet. That is why read-back and "haan" exist.</p>
     </div>
   </div>
-  <p class="small" style="margin-top:4px;font-size:18px"><b>Demo lines verified</b> through the real engine. <b>Known gaps:</b> only today, "kal" and "parso" work as days (anything else is refused, not guessed), and a bare amount with no word like "advance" is dropped.</p>
-  <div class="foot"><span>Numbers from docs/ACCURACY.md (scripts/accuracy.ts) and vitest run, 29 Nov 2026</span><span>6 / 10</span></div>
+  <p class="small" style="margin-top:4px;font-size:18px"><b>Demo lines verified</b> through the real engine. <b>Known gaps:</b> the weekly hisaab counts the last 7 days, so an older unrecovered advance is not carried forward ("Sab" shows all time); only today, "kal" and "parso" work as days (anything else is refused, not guessed), and a bare amount with no word like "advance" is dropped.</p>
+  <div class="foot"><span>Numbers from docs/ACCURACY.md (scripts/accuracy.ts) and vitest run, 29 Nov 2026</span><span>7 / 11</span></div>
 </section>
 
 <!-- 7. Dependencies -->
 <section class="slide">
-  <p class="kicker">3. Third-party dependencies, with cost and availability risks</p>
-  <h2>No single outside service can switch Munshi off.</h2>
-  <table>
-    <tr><th style="width:190px">Dependency</th><th>Role</th><th>If it gets costly or stops</th></tr>
-    <tr><td><b>Chrome Web Speech</b> (hi-IN)</td><td>Free microphone input in Chrome. No SLA.</td><td>Use the typed box, or dictate into it with Wispr Flow (works today). Or set a Sarvam key.</td></tr>
-    <tr><td><b>Sarvam Saaras / Bulbul</b></td><td>Optional better speech in and voice out. Off without a key; the key stays on the server.</td><td>Leave the key unset and the browser speech is used. Per-user caps are <span class="badge plan">planned</span>, not built.</td></tr>
-    <tr><td><b>Wispr Flow</b></td><td>Optional way to dictate into the same box.</td><td>Not required. Typing or Chrome speech gives the same result.</td></tr>
-    <tr><td><b>WhatsApp</b> (wa.me link)</td><td>Opens the contractor's own WhatsApp with the payslip. No API, no fee, no approval.</td><td>A Copy button already exists. Share sheet and SMS are <span class="badge plan">planned</span> fallbacks.</td></tr>
-    <tr><td><b>LLM</b></td><td>None. The parser is rules, so no per-token bill and no outage.</td><td>An LLM extractor is an optional future add-on only, never the primary path.</td></tr>
-    <tr><td><b>Hosting</b></td><td>One Docker image and a SQLite file. About Rs 500 a month on a small VPS.</td><td>Move the image anywhere, or run browser-only as a static site. Node's node:sqlite is marked experimental, so we pin node:24.</td></tr>
-  </table>
-  <div class="foot"><span>Runtime npm packages: react and react-dom in the browser; none on the server</span><span>7 / 10</span></div>
+  <p class="kicker">4. Third-party dependencies, with cost and availability risks</p>
+  <h2>Every outside service has a fallback.</h2>
+  <p class="row"><b>Chrome Web Speech.</b> Cost: Rs 0 today. Availability risk: no SLA, needs internet, audio goes to Google, could change or be charged. Fallback: the typed box, or Sarvam if configured.</p>
+  <p class="row"><b>Sarvam Saaras and Bulbul (optional).</b> Cost: assumed Rs 30 per audio hour. Availability risk: outage or price rise. Fallback: Chrome speech. Not yet tested on the live API. Usage caps are planned, not built.</p>
+  <p class="row"><b>Wispr Flow (optional).</b> Cost: the user's own plan. Availability risk: app or plan change. Fallback: Chrome mic or typing. Dictated text may differ from raw speech.</p>
+  <p class="row"><b>WhatsApp link.</b> Cost: Rs 0. Availability risk: link behaviour or app ban. Fallback: the Copy button (built). SMS and share sheet are planned.</p>
+  <p class="row"><b>Hosting.</b> Cost: about Rs 500 a month (estimate). Availability risk: server down. Fallback: move the image, or use the static browser-only build. Data does not sync between them. node:sqlite is marked experimental, so we pin node:24.</p>
+  <p class="row"><b>LLM and AI models.</b> None in the core flow, so no per-token cost and no model outage. (Speech services above use their own models.)</p>
+  <div class="foot"><span>Runtime npm packages: react and react-dom in the browser; none on the server</span><span>8 / 11</span></div>
 </section>
 
 <!-- 8. Business -->
 <section class="slide">
-  <p class="kicker">Business model and unit economics</p>
+  <p class="kicker">5. Business model and unit economics</p>
   <h2>Rs 99 a month, next to the wages he already pays.</h2>
   <div class="cols">
     <div class="col">
@@ -263,29 +259,23 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
     </div>
     <div class="col" style="flex:1.1">
       <h3>Cost per user (estimates)</h3>
-      <table>
-        <tr><th>Item</th><th>Estimate</th></tr>
-        <tr><td>Free user</td><td>About Rs 0 extra: browser speech, rules engine, wa.me is free</td></tr>
-        <tr><td>Server</td><td>Rs 500 a month VPS plus a SQLite file. Not load-tested.</td></tr>
-        <tr><td>Pro user, variable</td><td>Under Rs 15 a month: payment fee about 2%, plus optional Sarvam voice (assumed Rs 30 per audio hour, about 15 to 20 minutes a month)</td></tr>
-        <tr><td>Break-even on the VPS</td><td>6 Pro users (Rs 500 / Rs 99)</td></tr>
-      </table>
+      <p class="row"><b>Free user:</b> about Rs 0 extra. Browser speech, a rules engine and a free WhatsApp link.</p>
+      <p class="row"><b>Server:</b> Rs 500 a month VPS plus a SQLite file. Not load-tested.</p>
+      <p class="row"><b>Pro user, variable:</b> under Rs 15 a month. Payment fee about 2%, plus optional Sarvam voice (assumed Rs 30 per audio hour, 15 to 20 minutes a month).</p>
+      <p class="row"><b>Break-even on the VPS:</b> 6 Pro users (Rs 500 / Rs 84 margin). Assumes a future multi-tenant server. Today each install serves one contractor and has no login.</p>
     </div>
   </div>
   <p class="small" style="margin-top:12px"><b>Does it scale?</b> Cost grows with paying users, not free ones. Revenue per Pro user (Rs 99) is far above cost per Pro user (under Rs 15). If 1 in 10 free contractors upgrades (an assumption), 100 contractors cover the server.</p>
-  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>8 / 10</span></div>
+  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>9 / 11</span></div>
 </section>
 
 <!-- 9. Launch -->
 <section class="slide">
-  <p class="kicker">4. Go-to-market and launch plan</p>
+  <p class="kicker">6. Go-to-market and launch plan</p>
   <h2>Ten contractors in Indore, then let the payslips spread it.</h2>
-  <table>
-    <tr><th style="width:160px">When</th><th>What we do</th><th style="width:330px">What we watch</th></tr>
-    <tr><td><b>Weeks 1-4</b></td><td>Onboard 10 contractors in Indore through 2 cement and hardware dealers they visit every week. A counter card at each dealer; set up the roster together on the contractor's own phone in about 10 minutes.</td><td>Contractors who save a first day within 24 hours of setup.</td></tr>
-    <tr><td><b>Weeks 5-8</b></td><td>The payslip referral loop. Every payslip already ends with "Munshi se bheja gaya". Adding the app link there is next. Workers move between crews and ask the next contractor for the same.</td><td>Payslips sent per active contractor per week. Contractors who joined from a payslip.</td></tr>
-    <tr><td><b>Month 3</b></td><td>Pilot with one wage-advance lender, using days the contractor confirmed. Start Pro at Rs 99 for contractors above 10 workers.</td><td>Advance requests matched to verified days. First paying contractors.</td></tr>
-  </table>
+  <p class="row"><b>Weeks 1-4, dealers.</b> Onboard 10 contractors in Indore through 2 cement and hardware dealers they visit every week. A counter card at each dealer; set up the roster together on the contractor's own phone in about 10 minutes. We watch: contractors who save a first day within 24 hours of setup.</p>
+  <p class="row"><b>Weeks 5-8, payslip referral loop.</b> Every payslip ends with "Munshi se bheja gaya" and the app link. Workers move between crews and ask the next contractor for the same. We watch: payslips per active contractor per week, and contractors who joined from a payslip.</p>
+  <p class="row"><b>Month 3, revenue.</b> Pilot with one wage-advance lender, using days the contractor confirmed. Start Pro at Rs 99 for contractors above 10 workers. We watch: advance requests matched to verified days, and first paying contractors.</p>
   <div class="cols" style="margin-top:14px">
     <div class="col card green">
       <h3>Metrics</h3>
@@ -296,14 +286,14 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
       <p class="small" style="margin:0">This is a plan. No dealer or contractor has been contacted yet, and the lender pilot is a hypothesis to test.</p>
     </div>
   </div>
-  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>9 / 10</span></div>
+  <div class="foot"><span>Munshi &middot; Abhishek Kumar</span><span>10 / 11</span></div>
 </section>
 
 <!-- 10. Close -->
 <section class="slide dark" style="padding-top:64px">
   <p class="kicker">Munshi</p>
   <h1 style="font-size:84px;font-weight:800;color:#fbbf24;margin-bottom:22px">Bolo din, saaf hisaab.</h1>
-  <p style="font-size:28px;line-height:1.4;max-width:1100px;margin-bottom:24px">The contractor speaks. The worker gets a payslip that quotes what was said. Nobody argues on Saturday.</p>
+  <p style="font-size:28px;line-height:1.4;max-width:1100px;margin-bottom:24px">The contractor speaks. The worker can get a payslip that quotes what was said, so both can check it.</p>
   <div class="cols" style="color:#f8fafc">
     <div class="col">
       <h3 style="color:#fbbf24">Try it</h3>
@@ -316,12 +306,12 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
       <ul style="font-size:21px">
         <li>Real-speech accuracy with Chrome and Wispr Flow</li>
         <li>Pro billing, Sarvam caps, share-sheet fallback</li>
-        <li>Any real contractor beyond the demo crew</li>
+        <li>No one outside the team has used it unaided yet</li>
       </ul>
     </div>
   </div>
   <p style="font-size:24px;margin-top:20px"><b>Abhishek Kumar</b></p>
-  <div class="foot"><span>Scaler x Wispr Flow "India Runs on Voice", Round 2</span><span>10 / 10</span></div>
+  <div class="foot"><span>Scaler x Wispr Flow "India Runs on Voice", Round 2</span><span>11 / 11</span></div>
 </section>
 </body>
 </html>

@@ -166,6 +166,14 @@ describe('payslipText', () => {
     expect(text).toContain('Tue 24 Nov: chhutti - "Kumar wala chhutti"');
   });
 
+  it('lists each advance and payment with its date and spoken line, oldest first', () => {
+    expect(text).toContain('Advance aur payment:\nWed 25 Nov: advance Rs 1,500 - "Ramesh Kumar ko dedh hazaar advance"');
+    const more: Entry[] = [...entries, { ...entries[3]!, id: '5', date: '2026-11-23', action: { kind: 'payment', workerId: 'w02', amount: 300 }, transcript: '300 diye' }];
+    const t = payslipText(computeHisaab(kumar, more, '2026-11-22', '2026-11-28'), kumar, DEMO_CONTRACTOR);
+    expect(t.indexOf('Mon 23 Nov: payment Rs 300 - "300 diye"')).toBeGreaterThan(0);
+    expect(t.indexOf('payment Rs 300')).toBeLessThan(t.indexOf('advance Rs 1,500'));
+  });
+
   it('shows totals with Indian grouping and the net amount', () => {
     expect(text).toContain('Kul din: 1.5');
     expect(text).toContain('Rate: Rs 700 per din');
@@ -175,7 +183,7 @@ describe('payslipText', () => {
   });
 
   it('ends with the footer', () => {
-    expect(text.trim().endsWith('Munshi se bheja gaya')).toBe(true);
+    expect(text.trim().endsWith('Munshi se bheja gaya\nhttps://abhi-0404.github.io/munshi-thekedar/')).toBe(true);
   });
 
   it('shows what is owed when the net is positive', () => {
