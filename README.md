@@ -3,7 +3,6 @@
 **A labour contractor says his whole crew's day in one Hinglish sentence, says "haan", and every worker can get a payslip that quotes his words.**
 No API key needed: `docker compose up`, then open http://localhost:8080.
 
-<!-- TODO Abhishek: add the YouTube demo link here as the first bullet once it is uploaded -->
 - Live demo (browser-only mode, no server): https://abhi-0404.github.io/munshi-thekedar/
 - Theme: Livelihoods and small business. Scaler x Wispr Flow "India Runs on Voice", Round 2.
 
@@ -34,7 +33,6 @@ Santosh is a composite persona built from public reporting, not an interviewed c
 | One narrow use case | From the crew's spoken day to the payslip | The core flow above |
 | Works with Wispr Flow | Any text box accepts dictated text, and it runs through the same parser as the mic; not yet measured with Wispr Flow | Text box on the Aaj tab |
 | A few real users should finish the task unaided | Not done yet | Not yet checked, below |
-<!-- TODO Abhishek: replace "Not done yet" with the real count, and the Flow row with the real result, if you test them. Add a row on the coding tool and Wispr Flow as build tools only if you write it yourself and it is true. -->
 
 ## Run it
 ```bash
@@ -84,7 +82,6 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
 
 ## Not yet checked
 - No one outside the team has used it unaided yet.
-<!-- TODO Abhishek: replace with real results if tests happen -->
 - Weekly hisaab counts only the last 7 days. Unrecovered older advances are not carried forward; the "Sab" (all time) view includes them.
 - Real-speech accuracy through Chrome hi-IN and Wispr Flow on a set of recorded clips.
 - Sarvam speech-to-text and text-to-speech against the live API (the request shapes follow Sarvam's docs and are tested with a fake server).
