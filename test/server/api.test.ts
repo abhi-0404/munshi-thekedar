@@ -143,6 +143,22 @@ describe('entries', () => {
     expect(out[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
+  it('a retry with the same saveId returns the first save and adds nothing', async () => {
+    const advance = { ...entry('w02'), action: { kind: 'advance', workerId: 'w02', amount: 1500 } };
+    const body = { entries: [entry('w02'), advance], saveId: 's-retry-0001' };
+    const first = (await (await fetch(base + '/api/entries', json('POST', body))).json()) as Entry[];
+    const count = ((await (await fetch(base + '/api/entries')).json()) as Entry[]).length;
+    const res = await fetch(base + '/api/entries', json('POST', body));
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual(first);
+    expect((await (await fetch(base + '/api/entries')).json()) as Entry[]).toHaveLength(count);
+    const other = (await (await fetch(base + '/api/entries', json('POST', { ...body, saveId: 's-retry-00011' }))).json()) as Entry[];
+    expect(other[0].id).not.toBe(first[0].id);
+    for (const bad of ['short', 'has_underscore_1', 42, 'x'.repeat(65)]) {
+      expect((await fetch(base + '/api/entries', json('POST', { ...body, saveId: bad }))).status).toBe(400);
+    }
+  });
+
   it('rolls back the whole batch when one entry is invalid', async () => {
     const before = ((await (await fetch(base + '/api/entries')).json()) as Entry[]).length;
     const res = await fetch(base + '/api/entries', json('POST', { entries: [entry('w01'), entry('w02'), entry('no-such-worker')] }));
@@ -205,6 +221,45 @@ describe('entries', () => {
     expect((await fetch(base + `/api/entries/${created.id}`, { method: 'DELETE' })).status).toBe(404);
     const all = (await (await fetch(base + '/api/entries')).json()) as Entry[];
     expect(all.find((e) => e.id === created.id)).toBeUndefined();
+  });
+
+  it('accepts a past work day ("kal" and "parso") and lists it under that date', async () => {
+    const res = await fetch(base + '/api/entries', json('POST', { entries: [entry('w04', 0.5, '2026-03-14'), entry('w04', 1, '2026-03-13'), entry('w04', 1, '2026-03-01'), entry('w04', 1, '2024-02-29')] }));
+    expect(res.status).toBe(201);
+    const onKal = (await (await fetch(base + '/api/entries?from=2026-03-14&to=2026-03-14')).json()) as Entry[];
+    expect(onKal.filter((e) => e.action.workerId === 'w04').map((e) => (e.action.kind === 'attendance' ? e.action.days : -1))).toEqual([1, 0.5]); // seeded day, then the new mark
+  });
+
+  it('accepts today and one day ahead, rejects two or more days ahead', async () => {
+    expect((await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, TODAY)] }))).status).toBe(201);
+    expect((await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, '2026-03-16')] }))).status).toBe(201);
+    const late = await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, '2026-03-17')] }));
+    expect(late.status).toBe(400);
+    const body = (await late.json()) as { error: string; details: string[] };
+    expect(body.error).toBe('validation failed');
+    expect(body.details.join(' ')).toContain('entries[0].date');
+    expect((await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, '2027-03-15')] }))).status).toBe(400);
+  });
+
+  it('rejects an invalid or absurdly old date, and a future date rolls the whole batch back', async () => {
+    for (const date of ['2026-3-14', '2026-03-14T10:00:00Z', '20260314', '2026-02-29', '2026-13-01', '1999-12-31', '0000-00-00', '', null, 20260314]) {
+      const res = await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, date as string)] }));
+      expect(res.status, String(date)).toBe(400);
+    }
+    const before = ((await (await fetch(base + '/api/entries')).json()) as Entry[]).length;
+    const res = await fetch(base + '/api/entries', json('POST', { entries: [entry('w01', 1, '2026-03-14'), entry('w02', 1, '2026-04-30')] }));
+    expect(res.status).toBe(400);
+    expect(((await (await fetch(base + '/api/entries')).json()) as Entry[]).length).toBe(before);
+  });
+
+  it('keeps every attendance entry of a day; the latest createdAt is last (the hisaab uses it, it does not add them up)', async () => {
+    await fetch(base + '/api/entries', json('POST', { entries: [entry('w04', 0.5, '2026-03-14')] }));
+    await new Promise((r) => setTimeout(r, 5));
+    await fetch(base + '/api/entries', json('POST', { entries: [entry('w04', 0, '2026-03-14')] }));
+    const day = ((await (await fetch(base + '/api/entries?from=2026-03-14&to=2026-03-14')).json()) as Entry[]).filter((e) => e.action.workerId === 'w04');
+    expect(day).toHaveLength(3); // the seeded full day, then the two new marks
+    expect(day.map((e) => (e.action.kind === 'attendance' ? e.action.days : -1))).toEqual([1, 0.5, 0]);
+    expect(day[0].createdAt <= day[1].createdAt && day[1].createdAt <= day[2].createdAt).toBe(true);
   });
 
   it('keeps the demo line true: 5.5 days for Ramesh Kumar, then a 1500 advance', async () => {

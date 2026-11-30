@@ -66,6 +66,13 @@ export interface ParseResult {
   unknownNames: string[];
   /** Set when the utterance is a question rather than an entry. */
   query?: Query;
+  /** Which past work day the whole utterance is about: -1 "kal" (yesterday), -2 "parso". Absent means today. */
+  dayOffset?: -1 | -2;
+  /**
+   * Set when the day cannot be trusted, so nothing may be saved and actions/ambiguities are empty.
+   * 'mixed': more than one day in one utterance. 'future': about a coming day ("kal se nahi aayega").
+   */
+  dayIssue?: 'mixed' | 'future';
   /** 0..1, heuristic. Below 0.6 the UI asks the user to repeat. */
   confidence: number;
 }

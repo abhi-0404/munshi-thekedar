@@ -1,6 +1,7 @@
 // Hand-written request validation. Every function returns a clean copy (unknown fields are dropped)
 // or a list of human-readable errors that the API sends back as `details`.
 import type { Action, Correction, Days, Entry, Worker } from '../src/engine/types.ts';
+import { addDays } from '../src/shared/seed.ts';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
@@ -14,9 +15,18 @@ export const MAX_RATE = 100000;
 export const MAX_AMOUNT = 1000000;
 export const MAX_TRANSCRIPT = 2000;
 export const MAX_ENTRIES_PER_POST = 200;
+/** Oldest work day accepted (the app's "all time" range starts here). */
+export const MIN_ENTRY_DATE = '2000-01-01';
+/** A device in a time zone ahead of the server may already be on tomorrow's date: one day ahead is the limit. */
+export const MAX_DAYS_AHEAD = 1;
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** A client-made id for one save, so a retry can be recognised. No underscore: it separates the row number. */
+export function isSaveId(v: unknown): v is string {
+  return typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
 }
 
 /** True for a real calendar date written YYYY-MM-DD. */
@@ -151,12 +161,23 @@ function validateAction(raw: unknown, workerExists: (id: string) => boolean, p: 
   return action;
 }
 
-function validateOneEntry(raw: unknown, workerExists: (id: string) => boolean, p: string, errors: string[]): NewEntry | undefined {
+/**
+ * A work day: a real YYYY-MM-DD date, any past day back to MIN_ENTRY_DATE (a contractor may mark "kal" or "parso"),
+ * and at most MAX_DAYS_AHEAD after `today` (the server's local date) when `today` is given.
+ */
+function checkEntryDate(v: unknown, p: string, today: string | undefined, errors: string[]): string {
+  if (!isIsoDate(v)) return (errors.push(`${p}.date must be a real date as YYYY-MM-DD`), '');
+  if (v < MIN_ENTRY_DATE) errors.push(`${p}.date must not be before ${MIN_ENTRY_DATE}`);
+  else if (today && v > addDays(today, MAX_DAYS_AHEAD)) errors.push(`${p}.date must not be more than ${MAX_DAYS_AHEAD} day after today (${today})`);
+  return v;
+}
+
+function validateOneEntry(raw: unknown, workerExists: (id: string) => boolean, p: string, errors: string[], today?: string): NewEntry | undefined {
   if (!isObject(raw)) {
     errors.push(`${p} must be an object`);
     return undefined;
   }
-  const date = isIsoDate(raw.date) ? raw.date : (errors.push(`${p}.date must be a real date as YYYY-MM-DD`), '');
+  const date = checkEntryDate(raw.date, p, today, errors);
   const action = validateAction(raw.action, workerExists, `${p}.action`, errors);
   let transcript = '';
   if (typeof raw.transcript !== 'string') errors.push(`${p}.transcript must be a string`);
@@ -168,21 +189,21 @@ function validateOneEntry(raw: unknown, workerExists: (id: string) => boolean, p
   return { date, action, transcript, source };
 }
 
-export function validateEntryInput(raw: unknown, workerExists: (id: string) => boolean): Result<NewEntry> {
+export function validateEntryInput(raw: unknown, workerExists: (id: string) => boolean, today?: string): Result<NewEntry> {
   const errors: string[] = [];
-  const value = validateOneEntry(raw, workerExists, 'entry', errors);
+  const value = validateOneEntry(raw, workerExists, 'entry', errors, today);
   return errors.length || !value ? { ok: false, errors: errors.length ? errors : ['invalid entry'] } : { ok: true, value };
 }
 
 /** Validates `{ entries: [...] }`. One bad entry fails the whole batch, with every problem listed. */
-export function validateEntriesBody(body: unknown, workerExists: (id: string) => boolean): Result<NewEntry[]> {
+export function validateEntriesBody(body: unknown, workerExists: (id: string) => boolean, today?: string): Result<NewEntry[]> {
   if (!isObject(body) || !Array.isArray(body.entries)) return { ok: false, errors: ['body must be { entries: [...] }'] };
   if (body.entries.length === 0) return { ok: false, errors: ['entries must not be empty'] };
   if (body.entries.length > MAX_ENTRIES_PER_POST) return { ok: false, errors: [`at most ${MAX_ENTRIES_PER_POST} entries per request`] };
   const errors: string[] = [];
   const out: NewEntry[] = [];
   body.entries.forEach((raw: unknown, i: number) => {
-    const e = validateOneEntry(raw, workerExists, `entries[${i}]`, errors);
+    const e = validateOneEntry(raw, workerExists, `entries[${i}]`, errors, today);
     if (e) out.push(e);
   });
   return finish(errors, out);

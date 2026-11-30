@@ -134,7 +134,7 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
 
 <!-- 4. Who and how many -->
 <section class="slide">
-  <p class="kicker">2. Who it is for, and how many</p>
+  <p class="kicker">2. Who it is for, and the addressable market</p>
   <h2>The contractor pays and speaks. The workers receive.</h2>
   <div class="cols">
     <div class="col" style="flex:1.1">
@@ -146,8 +146,9 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
       </ul>
       <h3 style="margin-top:12px">How many (estimates, not measured)</h3>
       <ul class="small">
-        <li class="est">Construction workers: about 5.65 crore are registered with state construction welfare boards (as of 31 Mar 2024, Ministry of Labour reply in the Rajya Sabha, 25 Jul 2024). Many more are not registered.</li>
-        <li class="est">Small labour contractors: several lakh. Source type: our own estimate from workers per crew. No official count exists.</li>
+        <li class="est">Construction workers: about 5.65 crore are registered with state construction welfare boards (as of 31 Mar 2024, Ministry of Labour reply in the Rajya Sabha, 25 Jul 2024). More are not registered.</li>
+        <li class="est">Small labour contractors: several lakh. Our own estimate; no official count exists.</li>
+        <li class="est">Addressable market (estimate): up to 28 lakh crews of 20. If 1 in 10 paid Rs 99 a month, about Rs 33 crore a year.</li>
       </ul>
     </div>
     <div class="col">
@@ -202,36 +203,37 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
 <!-- 6. Proof -->
 <section class="slide">
   <p class="kicker">Proof</p>
-  <h2>977 tests pass. The honest accuracy figure is about 93%.</h2>
+  <h2>1291 tests pass. The honest accuracy figure is about 90%.</h2>
   <div class="cols">
     <div class="col" style="flex:0.8">
       <div class="card green" style="margin-bottom:12px">
-        <div class="big-num">977</div>
-        <p class="small" style="margin:4px 0 0 0">tests passing: 958 unit and API tests (engine, corpus, server, voice session) plus 19 Playwright browser tests on phone and desktop. About 6,600 lines of app and server code and 2,600 lines of tests.</p>
+        <div class="big-num">1291</div>
+        <p class="small" style="margin:4px 0 0 0">tests passing: 1249 unit and API tests (engine, corpus, server, voice session) plus 42 Playwright browser tests on phone and desktop. About 6,800 lines of app and server code and 5,100 lines of tests.</p>
       </div>
       <div class="card blue">
-        <div class="big-num" style="color:#1d4ed8">405</div>
-        <p class="small" style="margin:4px 0 0 0">Hinglish utterances in the corpus, across 10 categories: attendance, advance, payment, correction, ambiguity, misspelling, noisy, negative, query, "sab aaye".</p>
+        <div class="big-num" style="color:#1d4ed8">544</div>
+        <p class="small" style="margin:4px 0 0 0">Hinglish utterances in the corpus, across 15 categories, from attendance and advances to corrections, past days and "baaki chhutti".</p>
       </div>
     </div>
     <div class="col" style="flex:1.2">
       <table>
         <tr><th>Measure</th><th>Result</th></tr>
-        <tr><td>Whole corpus, exact match</td><td>405 / 405. This is a development set: the parser was tuned on it, so 100% overstates.</td></tr>
+        <tr><td>Whole corpus, exact match</td><td>541 / 544. This is a development set: the parser was tuned on it, so 99% overstates.</td></tr>
         <tr><td>Held-out batch B (written after the parser, first run)</td><td>93 / 99 = 93.9%</td></tr>
         <tr><td>Held-out batch C (run once, before tuning)</td><td>39 / 42 = 92.9%</td></tr>
-        <tr><td>Real speech (Chrome mic, Wispr Flow)</td><td><b>Not measured yet.</b> It will add mishearing errors, which is why read-back and "haan" exist.</td></tr>
+        <tr><td>Batch F (after past-day features, first run)</td><td>53 / 60 = 88.3%</td></tr>
+        <tr><td>Real speech (Chrome mic, Wispr Flow)</td><td><b>Not measured yet.</b> That is why read-back and "haan" exist.</td></tr>
       </table>
-      <p class="small" style="margin-top:6px"><b>Our expectation on unseen typed Hinglish: about 93%, not 100%.</b> "Exact match" means the full set of actions, amounts and corrections is right. No partial credit.</p>
+      <p class="small" style="margin-top:6px"><b>Our expectation on unseen typed Hinglish: about 90%, not 100%.</b> No partial credit.</p>
     </div>
   </div>
-  <p class="small" style="margin-top:4px;font-size:18px"><b>Demo lines verified:</b> the four sample lines used in the video were run through the real engine, and the cards, question, read-back and totals match the script. <b>Known gaps:</b> no dates ("kal" is ignored), "baaki chhutti" is not understood, and a bare amount with no word like "advance" is dropped.</p>
-  <div class="foot"><span>Numbers from docs/ACCURACY.md (scripts/accuracy.ts) and vitest run, 28 Nov 2026</span><span>6 / 10</span></div>
+  <p class="small" style="margin-top:4px;font-size:18px"><b>Demo lines verified</b> through the real engine. <b>Known gaps:</b> only today, "kal" and "parso" work as days (anything else is refused, not guessed), and a bare amount with no word like "advance" is dropped.</p>
+  <div class="foot"><span>Numbers from docs/ACCURACY.md (scripts/accuracy.ts) and vitest run, 29 Nov 2026</span><span>6 / 10</span></div>
 </section>
 
 <!-- 7. Dependencies -->
 <section class="slide">
-  <p class="kicker">3. Dependencies, and what happens if they get costly or stop</p>
+  <p class="kicker">3. Third-party dependencies, with cost and availability risks</p>
   <h2>No single outside service can switch Munshi off.</h2>
   <table>
     <tr><th style="width:190px">Dependency</th><th>Role</th><th>If it gets costly or stops</th></tr>
@@ -276,7 +278,7 @@ th { background: #0f172a; color: #ffffff; font-weight: 700; }
 
 <!-- 9. Launch -->
 <section class="slide">
-  <p class="kicker">4. Launch plan</p>
+  <p class="kicker">4. Go-to-market and launch plan</p>
   <h2>Ten contractors in Indore, then let the payslips spread it.</h2>
   <table>
     <tr><th style="width:160px">When</th><th>What we do</th><th style="width:330px">What we watch</th></tr>

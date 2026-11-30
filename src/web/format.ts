@@ -91,6 +91,24 @@ export function formatDateShort(iso: string): string {
   return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
 }
 
+/** How far back a spoken day reaches: -1 "kal" (yesterday), -2 "parso" (the day before). */
+export type PastDayOffset = -1 | -2;
+
+/** "Kal" or "Parso". */
+export function dayWord(offset: PastDayOffset): string {
+  return offset === -1 ? 'Kal' : 'Parso';
+}
+
+/** "yesterday" or "the day before yesterday", for the small English line. */
+export function dayWordEn(offset: PastDayOffset): string {
+  return offset === -1 ? 'yesterday' : 'the day before yesterday';
+}
+
+/** "Kal, Sat 28 Nov" / "Parso, Fri 27 Nov": the badge for a review about a day that is not today. */
+export function formatPastDay(offset: PastDayOffset, date: string): string {
+  return `${dayWord(offset)}, ${formatDateShort(date)}`;
+}
+
 /** "Mon 24 Nov - Fri 28 Nov", or a single date when from === to. */
 export function formatRange(from: string, to: string): string {
   return from === to ? formatDateShort(from) : `${formatDateShort(from)} - ${formatDateShort(to)}`;

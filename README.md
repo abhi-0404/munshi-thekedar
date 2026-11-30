@@ -35,8 +35,8 @@ Without Docker (Node 22.18+ or 24, pnpm):
 ```bash
 pnpm install
 pnpm build && pnpm start     # http://localhost:8080
-pnpm test                    # 958 unit and API tests
-pnpm test:e2e                # 19 Playwright browser tests (phone and desktop)
+pnpm test                    # 1249 unit and API tests
+pnpm test:e2e                # 42 Playwright browser tests (phone and desktop)
 node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
 Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to use Sarvam Saaras speech-to-text and Bulbul text-to-speech. Every variable is optional.
@@ -63,19 +63,21 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
   (or browser localStorage when there is no server, as on the live demo)
 ```
 - Nothing is saved without a spoken or tapped "haan", and every entry keeps its raw transcript.
+- "Kal" and "parso" save to the right date, with the day shown before "haan". Two days in one sentence, or a coming day, are refused.
+- A retried save never records an advance twice.
 - If a name is ambiguous, Munshi asks instead of guessing. If confidence is low, it says *"Samajh nahi aaya, dobara boliye"*.
 - No LLM is required. Optional cloud speech never blocks the core flow.
 
 ## Proof
-- **977 automated tests**: 784 engine, 57 server API, 117 web flow, plus 19 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
-- **Parser accuracy** on a 405-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 100% on the current corpus. **The honest figure is about 93%:** on held-out batches written after the parser, the first runs scored 93.9% and 92.9%. See [docs/ACCURACY.md](docs/ACCURACY.md).
+- **1291 automated tests**: 1032 engine, 63 server API, 154 web flow, plus 42 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
+- **Parser accuracy** on a 544-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 541 of 544 exact on the current corpus. **The honest figure is about 90%:** on batches written after the parser was built, the first runs scored 93.9%, 92.9% and, after the past-day features, 88.3%. One more batch was written before those features existed (first run 20.3%) and is a development set. See [docs/ACCURACY.md](docs/ACCURACY.md).
 - All corpus text is typed. Real speech recognition adds its own errors, which is why read-back and "haan" exist.
 
 ## Not yet checked
 - Real-speech accuracy through Chrome hi-IN and Wispr Flow on a set of recorded clips.
 - Sarvam speech-to-text and text-to-speech against the live API (the request shapes follow Sarvam's docs and are tested with a fake server).
 - Long-term use on low-end Android phones (only tested on recent Chrome).
-- Known parser gaps: "kal" and "parso" (dates), "baaki chhutti", and amounts without a word like advance or diye. These are listed in `docs/ACCURACY.md`.
+- Known parser gaps: only today, "kal" and "parso" are understood as days (one day per sentence, anything else is refused, not guessed), and amounts without a word like advance or diye are dropped. These are listed in `docs/ACCURACY.md`.
 
 ## Project layout
 ```

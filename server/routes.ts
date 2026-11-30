@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Store } from './db.ts';
 import { UpstreamError, TTS_MAX_CHARS, audioKind } from './sarvam.ts';
 import type { Sarvam } from './sarvam.ts';
-import { isIsoDate, validateEntriesBody, validateSettings, validateWorkerInput } from './validate.ts';
+import { isIsoDate, isSaveId, validateEntriesBody, validateSettings, validateWorkerInput } from './validate.ts';
 
 export const JSON_LIMIT = 100 * 1024;
 export const AUDIO_LIMIT = 5 * 1024 * 1024;
@@ -145,9 +145,12 @@ async function route(ctx: RouteContext, req: IncomingMessage, res: ServerRespons
       return sendJson(res, 200, store.listEntries(from, to));
     }
     if (method === 'POST') {
-      const v = validateEntriesBody(await readJson(req), (wid) => store.workerExists(wid));
+      const body = await readJson(req);
+      const v = validateEntriesBody(body, (wid) => store.workerExists(wid), ctx.today());
       if (!v.ok) throw new HttpError(400, 'validation failed', v.errors);
-      return sendJson(res, 201, store.createEntries(v.value));
+      const saveId = (body as { saveId?: unknown }).saveId;
+      if (saveId !== undefined && !isSaveId(saveId)) throw new HttpError(400, 'validation failed', ['saveId must be 8 to 64 letters, digits or hyphens']);
+      return sendJson(res, 201, store.createEntries(v.value, saveId));
     }
     return methodNotAllowed(res, 'GET, POST');
   }

@@ -2,15 +2,22 @@ import { useRef, useState } from 'react';
 import type { SessionState, Source } from '../session.ts';
 import { looksLikeBurst } from '../format.ts';
 
+/** Short status for a day problem the engine flagged: one day at a time, and no coming days. */
+function dayIssueStatus(s: SessionState): string {
+  return s.result?.dayIssue === 'future' ? 'Aane wale din ki hazri nahi lagti. Aaj, kal ya parso boliye' : 'Ek baar mein ek hi din boliye';
+}
+
 export function statusText(s: SessionState, micOn: boolean): string {
   switch (s.phase) {
     case 'idle':
+      if (s.notice === 'day-issue') return dayIssueStatus(s);
       if (s.notice === 'nothing-heard') return 'Kuch sunai nahi diya. Mic dobara dabaiye.';
       if (s.notice === 'low-confidence') return 'Samajh nahi aaya, dobara boliye';
       if (s.notice === 'discarded') return 'Theek hai, dobara likhiye ya boliye';
       return 'Bolne ke liye mic dabaiye';
     case 'listening':
       if (micOn) return 'Sun raha hoon... bol chuke ho to mic dabaiye';
+      if (s.notice === 'day-issue') return dayIssueStatus(s);
       if (s.notice === 'low-confidence') return 'Samajh nahi aaya, dobara boliye';
       if (s.notice === 'discarded') return 'Theek hai, dobara boliye';
       return 'Mic khul raha hai...';

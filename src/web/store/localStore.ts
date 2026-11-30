@@ -103,11 +103,15 @@ export class LocalStore implements Store {
       .sort((a, b) => (a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date)));
   }
 
-  async addEntries(entries: NewEntry[]): Promise<Entry[]> {
+  async addEntries(entries: NewEntry[], saveId?: string): Promise<Entry[]> {
     this.seedIfEmpty();
     const all = this.read<Entry[]>(K_ENTRIES) ?? [];
+    if (saveId) {
+      const before = all.filter((e) => e.id.startsWith(`${saveId}_`));
+      if (before.length) return before;
+    }
     const now = Date.now();
-    const created = entries.map((e, i): Entry => ({ ...e, id: uid('e'), createdAt: new Date(now + i).toISOString() }));
+    const created = entries.map((e, i): Entry => ({ ...e, id: saveId ? `${saveId}_${i}` : uid('e'), createdAt: new Date(now + i).toISOString() }));
     this.write(K_ENTRIES, [...all, ...created]);
     return created;
   }

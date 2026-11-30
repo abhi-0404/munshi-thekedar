@@ -1,8 +1,10 @@
 // Side effects for the voice flow. The reducer in session.ts decides WHAT phase we are in; this hook
 // does the speaking, listening and saving that belongs to each phase, and feeds results back as events.
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import type { Engine, Reply, Worker } from '../engine/types.ts';
+import type { Engine, ParseResult, Reply, Worker } from '../engine/types.ts';
+import { todayISO, type PastDayOffset } from './format.ts';
 import {
+  dayIssueText,
   initialSession,
   reduce,
   resultToEntries,
@@ -14,7 +16,7 @@ import {
 import { NOT_SUPPORTED_MESSAGE } from './speech/recognition.ts';
 import { cancelSpeech, isSpeaking, speak } from './speech/tts.ts';
 import type { ListenMode, VoiceInput } from './speech/voice.ts';
-import type { Store } from './store/index.ts';
+import { newSaveId, type Store } from './store/index.ts';
 
 // Spoken lines (Devanagari so the hi-IN voice reads them well).
 export const SAY_LOW_CONFIDENCE = 'समझ नहीं आया, दोबारा बोलिए।';
@@ -22,6 +24,11 @@ export const SAY_DISCARDED = 'ठीक है, दोबारा बोलि�
 export const SAY_YES_OR_NO = 'हाँ या नहीं बोलिए।';
 export const SAY_PICK_ONE = 'समझ नहीं आया।';
 export const SAY_SAVED = 'ठीक है, सेव हो गया।';
+/** Saved for a past day: the spoken line names it. */
+export const SAY_SAVED_DAY: Record<PastDayOffset, string> = {
+  [-1]: 'ठीक है, कल की हाज़िरी सेव हो गई।',
+  [-2]: 'ठीक है, परसों की हाज़िरी सेव हो गई।',
+};
 
 /** Quiet gap after the app stops talking, so the reply mic does not hear the tail of the speech. */
 export const MIC_OPEN_DELAY_MS = 300;
@@ -61,11 +68,13 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
   const sessRef = useRef<{ stop(): void; abort(): void } | null>(null);
   // Identifies speech started by this hook, so cleanup never cuts off speech started elsewhere.
   const ownerRef = useRef<object>({});
+  const saveRef = useRef<{ result: ParseResult; id: string } | null>(null);
 
   /** Routes recognised or typed text: a reply while a question is open, otherwise a new utterance. */
   const route = useCallback((text: string, source: Source, mode: ListenMode) => {
     const { engine, roster } = envRef.current;
-    dispatch(routeText(engine, roster, stateRef.current, text, source, mode));
+    // The work day is fixed here, when the text is parsed: a save that runs past midnight keeps it.
+    dispatch(routeText(engine, roster, stateRef.current, text, source, mode, todayISO()));
   }, []);
 
   useEffect(() => {
@@ -110,10 +119,16 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
         case 'listening': {
           if (s.notice === 'low-confidence') await say(SAY_LOW_CONFIDENCE);
           else if (s.notice === 'discarded') await say(SAY_DISCARDED);
+          else if (s.notice === 'day-issue' && s.result) await say(dayIssueText(e.engine, s.result, e.roster));
           if (alive) {
             await pause(MIC_OPEN_DELAY_MS);
             if (alive) open('free');
           }
+          break;
+        }
+        case 'idle': {
+          // Typed text with a day problem: nothing saved, the instruction is spoken and shown.
+          if (s.notice === 'day-issue' && s.result) await say(dayIssueText(e.engine, s.result, e.roster));
           break;
         }
         case 'reviewing': {
@@ -140,7 +155,9 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
         case 'saving': {
           if (!s.result) break;
           try {
-            await e.store.addEntries(resultToEntries(s.result, e.today, s.transcript, s.source));
+            // One id per confirmed result: a retry after a lost answer must not add an advance twice.
+            if (saveRef.current?.result !== s.result) saveRef.current = { result: s.result, id: newSaveId() };
+            await e.store.addEntries(resultToEntries(s.result, s.date || e.today, s.transcript, s.source), saveRef.current.id);
             if (!alive) break;
             await e.onSaved();
             if (!alive) break;
@@ -151,7 +168,7 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
           break;
         }
         case 'saved': {
-          void say(SAY_SAVED);
+          void say(s.result?.dayOffset ? SAY_SAVED_DAY[s.result.dayOffset] : SAY_SAVED);
           timer = setTimeout(() => {
             if (alive) dispatch({ type: 'reset' });
           }, 5000);

@@ -68,8 +68,8 @@ export class ApiStore implements Store {
     return call<Entry[]>(`/entries${qs ? `?${qs}` : ''}`);
   }
 
-  addEntries(entries: NewEntry[]): Promise<Entry[]> {
-    return call<Entry[]>('/entries', json('POST', { entries }));
+  addEntries(entries: NewEntry[], saveId?: string): Promise<Entry[]> {
+    return call<Entry[]>('/entries', json('POST', { entries, saveId }));
   }
 
   reset(): Promise<{ workers: Worker[]; entries: Entry[] }> {

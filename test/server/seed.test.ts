@@ -93,6 +93,24 @@ describe('validate', () => {
     if (!r.ok) expect(r.errors.length).toBeGreaterThanOrEqual(4);
   });
 
+  it('with a today, allows any past day and at most one day ahead (month and year ends too)', () => {
+    const one = (date: string, today: string) =>
+      validateEntriesBody({ entries: [{ date, action: { kind: 'attendance', workerId: 'w1', days: 1 }, transcript: 't', source: 'typed' }] }, ok, today);
+    expect(one('2026-11-28', '2026-11-29').ok).toBe(true);
+    expect(one('2026-11-29', '2026-11-29').ok).toBe(true);
+    expect(one('2026-11-30', '2026-11-29').ok).toBe(true);
+    expect(one('2026-12-01', '2026-11-29').ok).toBe(false);
+    expect(one('2027-01-01', '2026-12-31').ok).toBe(true);
+    expect(one('2027-01-02', '2026-12-31').ok).toBe(false);
+    expect(one('2026-12-31', '2027-01-01').ok).toBe(true);
+    expect(one('2024-03-01', '2024-02-28').ok).toBe(false);
+    expect(one('2024-02-29', '2024-02-28').ok).toBe(true);
+    expect(one('2000-01-01', '2026-11-29').ok).toBe(true);
+    expect(one('1999-12-31', '2026-11-29').ok).toBe(false);
+    // Without a today (older callers) only the date shape is checked.
+    expect(one('2099-01-01', undefined as unknown as string).ok).toBe(true);
+  });
+
   it('keeps implicit and correction on attendance entries', () => {
     const r = validateEntriesBody(
       { entries: [{ date: '2026-03-14', action: { kind: 'attendance', workerId: 'w1', days: 1, implicit: true, correction: { from: 0.5, to: 1, cue: 'nahi nahi' } }, transcript: 't', source: 'sarvam' }] },

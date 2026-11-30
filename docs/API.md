@@ -13,11 +13,17 @@ Types come from `src/engine/types.ts` (Worker, Entry, Action).
 | PUT | /api/workers/:id | `Omit<Worker,'id'>` | `Worker` |
 | DELETE | /api/workers/:id | - | 204 |
 | GET | /api/entries?from=YYYY-MM-DD&to=YYYY-MM-DD | - | `Entry[]` (date asc, createdAt asc); both params optional |
-| POST | /api/entries | `{ entries: Array<Omit<Entry,'id'|'createdAt'>> }` | `Entry[]` (201), all-or-nothing in one transaction |
+| POST | /api/entries | `{ entries: Array<Omit<Entry,'id'|'createdAt'>>, saveId?: string }` | `Entry[]` (201), all-or-nothing in one transaction. A repeated `saveId` returns the first save, so a retry never adds twice |
 | DELETE | /api/entries/:id | - | 204 |
 | POST | /api/demo/reset | - | `{ workers: Worker[], entries: Entry[] }` reseeds the demo crew and sample week |
 | POST | /api/stt?lang=hi-IN | raw audio (`audio/webm` or `audio/wav`) | `{ transcript: string }`, or 501 `{ error: "key not set" }` |
 | POST | /api/tts | `{ text: string, lang?: "hi-IN" }` | `audio/wav` bytes, or 501 `{ error: "key not set" }` |
+
+Entry dates: `date` is the work day, `YYYY-MM-DD` and a real calendar date. A past day is accepted, so a contractor can
+mark "kal" or "parso" after the fact (any date from 2000-01-01 on). A date more than 1 day after the server's local today is
+rejected with 400 (one day of slack covers a phone whose time zone is ahead of the server). Several attendance entries for the
+same worker and date are all stored; the latest `createdAt` wins when the hisaab and the cards are built (they do not add up).
+Advances and payments on the same date do add up. One bad entry fails the whole batch (all-or-nothing).
 
 Errors: 400 `{ error: string, details?: string[] }` for validation, 404 `{ error: "not found" }`.
 Validation is hand-written (no schema library). Body size limit 5 MB (audio), 100 KB for JSON.

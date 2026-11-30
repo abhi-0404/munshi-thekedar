@@ -10,7 +10,7 @@ import { Header, Tabs, type Tab } from './components/Header.tsx';
 import { HisaabView, type HisaabSelection } from './components/HisaabView.tsx';
 import { MicButton, MicPanel, statusText } from './components/MicPanel.tsx';
 import { ReviewPanel } from './components/ReviewPanel.tsx';
-import { formatDateShort, periodRange, summaryTodayHi, todayISO, type Period } from './format.ts';
+import { dayWord, formatDateShort, periodRange, summaryTodayHi, todayISO, type Period } from './format.ts';
 import { isReviewPhase, type Nav } from './session.ts';
 import { configureTts, speak } from './speech/tts.ts';
 import { createVoiceInput } from './speech/voice.ts';
@@ -134,11 +134,33 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
     if (isReviewPhase(state.phase)) setTab('aaj');
   }, [state.phase]);
 
-  const cards = useMemo(
-    () => buildCards(roster, todayEntries, isReviewPhase(state.phase) ? state.result : null),
-    [roster, todayEntries, state.phase, state.result],
+  // A pending entry about a past day ("kal ...") shows that day's cards, not today's: today's grid is untouched
+  // by it, and the saved value of that day (if any) is shown struck through when the new one replaces it.
+  const pending = isReviewPhase(state.phase) ? state.result : null;
+  const pastOffset = pending?.dayOffset && state.date ? pending.dayOffset : null;
+  const pastDate = pastOffset ? state.date : null;
+  const [pastDay, setPastDay] = useState<{ date: string; entries: Entry[] } | null>(null);
+  useEffect(() => {
+    if (!pastDate) return;
+    let alive = true;
+    void store
+      .entries(pastDate, pastDate)
+      .then((entries) => {
+        if (alive) setPastDay({ date: pastDate, entries });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [store, pastDate, version]);
+
+  const todayCards = useMemo(() => buildCards(roster, todayEntries, pastOffset ? null : pending), [roster, todayEntries, pending, pastOffset]);
+  const pastCards = useMemo(
+    () => (pastDate ? buildCards(roster, pastDay?.date === pastDate ? pastDay.entries : [], pending) : null),
+    [roster, pastDate, pastDay, pending],
   );
-  cardsRef.current = cards;
+  const cards = pastCards ?? todayCards;
+  cardsRef.current = todayCards;
 
   const resetDemo = useCallback(async () => {
     flow.cancel();
@@ -177,9 +199,9 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
             onDismiss={flow.cancel}
           />
           <h2 className="section-title">
-            Aaj ki hazri <span className="sub">{formatDateShort(today)}</span>
+            {pastOffset ? dayWord(pastOffset) : 'Aaj'} ki hazri <span className="sub">{formatDateShort(pastDate ?? today)}</span>
           </h2>
-          <CardGrid cards={cards} />
+          <CardGrid cards={cards} label={pastOffset ? `${dayWord(pastOffset)} ka hisaab` : undefined} />
           <DemoPanel onSample={(t) => flow.submitText(t, 'typed')} onReset={resetDemo} disabled={state.phase === 'saving'} />
         </div>
 

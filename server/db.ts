@@ -74,7 +74,8 @@ export interface Store {
   deleteWorker(id: string): boolean;
   listEntries(from?: string, to?: string): Entry[];
   /** All-or-nothing: every row is inserted in one transaction, or none is. */
-  createEntries(inputs: NewEntry[]): Entry[];
+  /** The same saveId again returns the rows of the first save (a client retry never adds twice). */
+  createEntries(inputs: NewEntry[], saveId?: string): Entry[];
   deleteEntry(id: string): boolean;
   getContractorName(): string;
   setContractorName(name: string): string;
@@ -154,9 +155,13 @@ export function openStore(path: string): Store {
       });
     },
     listEntries,
-    createEntries(inputs) {
+    createEntries(inputs, saveId) {
+      if (saveId) {
+        const before = (db.prepare('SELECT * FROM entries WHERE substr(id, 1, ?) = ? ORDER BY rowid').all(saveId.length + 1, `${saveId}_`) as unknown as EntryRow[]).map(toEntry);
+        if (before.length) return before;
+      }
       const now = new Date().toISOString();
-      const rows: Entry[] = inputs.map((e) => ({ id: randomUUID(), ...e, createdAt: now }));
+      const rows: Entry[] = inputs.map((e, i) => ({ id: saveId ? `${saveId}_${i}` : randomUUID(), ...e, createdAt: now }));
       tx(() => rows.forEach(putEntry));
       return rows;
     },

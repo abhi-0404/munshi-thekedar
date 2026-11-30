@@ -1,7 +1,7 @@
 import { STATUS_LABEL, countStatuses, statusOfDays, type Card } from '../cards.ts';
 import { formatDays, formatRupee } from '../format.ts';
 
-function Counts({ cards }: { cards: Card[] }) {
+function Counts({ cards, label }: { cards: Card[]; label: string }) {
   const c = countStatuses(cards);
   const parts: { cls: string; n: number; label: string }[] = [
     { cls: 'full', n: c.full, label: 'poora' },
@@ -11,7 +11,7 @@ function Counts({ cards }: { cards: Card[] }) {
     { cls: 'unmarked', n: c.unmarked, label: 'baaki' },
   ];
   return (
-    <ul className="counts" aria-label="Aaj ka hisaab">
+    <ul className="counts" aria-label={label}>
       {parts
         .filter((p) => p.n > 0)
         .map((p) => (
@@ -46,7 +46,7 @@ function WorkerCard({ card }: { card: Card }) {
       </div>
       <div className="card-sub">
         {label.en}
-        {card.implicit && <span className="implicit"> · sab aaye</span>}
+        {card.implicit && <span className="implicit"> · {card.days === 0 ? 'baaki sab chhutti' : 'sab aaye'}</span>}
       </div>
       {(card.advance > 0 || card.payment > 0 || card.days !== null) && (
         <div className="card-badges">
@@ -59,13 +59,14 @@ function WorkerCard({ card }: { card: Card }) {
   );
 }
 
-export function CardGrid({ cards }: { cards: Card[] }) {
+/** `label` names the day the counts are about ("Aaj ka hisaab" by default, "Kal ka hisaab" for a past day). */
+export function CardGrid({ cards, label = 'Aaj ka hisaab' }: { cards: Card[]; label?: string }) {
   if (cards.length === 0) {
     return <p className="empty">Abhi koi mazdoor nahi hai. Crew tab mein jodiye.</p>;
   }
   return (
     <>
-      <Counts cards={cards} />
+      <Counts cards={cards} label={label} />
       <ul className="grid">
         {cards.map((c) => (
           <WorkerCard key={`${c.worker.id}-${c.status}-${c.pending}-${c.correction?.from ?? ''}`} card={c} />

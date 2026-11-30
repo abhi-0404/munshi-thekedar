@@ -18,6 +18,7 @@ function result(over: Partial<ParseResult> = {}): ParseResult {
   return { normalized: 'x', actions: [], ambiguities: [], unknownNames: [], confidence: 0.9, ...over };
 }
 
+const TODAY = '2026-11-28';
 const full = (workerId: string): Action => ({ kind: 'attendance', workerId, days: 1 });
 const advance = (workerId: string, amount: number): Action => ({ kind: 'advance', workerId, amount });
 const rameshAmb: Ambiguity = {
@@ -29,7 +30,7 @@ const rameshAmb: Ambiguity = {
 function run(events: SessionEvent[], from: SessionState = initialSession): SessionState {
   return events.reduce(reduce, from);
 }
-const say = (r: ParseResult, text = 'bolo'): SessionEvent => ({ type: 'utterance', text, source: 'web-speech', result: r });
+const say = (r: ParseResult, text = 'bolo'): SessionEvent => ({ type: 'utterance', text, source: 'web-speech', result: r, date: TODAY });
 const reply = (r: Reply): SessionEvent => ({ type: 'reply', reply: r });
 
 describe('happy path', () => {
@@ -70,7 +71,7 @@ describe('happy path', () => {
   });
 
   it('typed and wispr-flow sources are kept for the saved entry', () => {
-    const s = run([{ type: 'utterance', text: 'Pappu dedh', source: 'wispr-flow', result: result({ actions: [full('w05')] }) }]);
+    const s = run([{ type: 'utterance', text: 'Pappu dedh', source: 'wispr-flow', result: result({ actions: [full('w05')] }), date: TODAY }]);
     expect(s.source).toBe('wispr-flow');
     const entries = resultToEntries(s.result as ParseResult, '2026-11-28', s.transcript, s.source);
     expect(entries).toEqual([{ date: '2026-11-28', action: full('w05'), transcript: 'Pappu dedh', source: 'wispr-flow' }]);
@@ -300,7 +301,7 @@ describe('resultToEntries', () => {
 });
 
 describe('typed and Wispr Flow text that is not understood', () => {
-  const lowTyped = (r: ParseResult, source: 'typed' | 'wispr-flow' = 'typed'): SessionEvent => ({ type: 'utterance', text: 'kuch bhi', source, result: r });
+  const lowTyped = (r: ParseResult, source: 'typed' | 'wispr-flow' = 'typed'): SessionEvent => ({ type: 'utterance', text: 'kuch bhi', source, result: r, date: TODAY });
 
   it('goes to idle with the low-confidence notice and does not open the mic', () => {
     for (const source of ['typed', 'wispr-flow'] as const) {
@@ -324,7 +325,7 @@ describe('typed and Wispr Flow text that is not understood', () => {
   });
 
   it('a good typed line after that works normally', () => {
-    const s = run([lowTyped(result({ confidence: 0.2 })), { type: 'utterance', text: 'Suresh poora din', source: 'typed', result: result({ actions: [full('w03')] }) }]);
+    const s = run([lowTyped(result({ confidence: 0.2 })), { type: 'utterance', text: 'Suresh poora din', source: 'typed', result: result({ actions: [full('w03')] }), date: TODAY }]);
     expect(s.phase).toBe('reviewing');
     expect(s.notice).toBeNull();
   });
@@ -398,7 +399,7 @@ describe('routeText: replies versus new sentences while an entry is pending', ()
 
 describe('typing-only browser (no Web Speech)', () => {
   const noMic = (from: SessionState = initialSession): SessionState => reduce(from, { type: 'mic-support', supported: false });
-  const typed = (r: ParseResult, text = 'bolo'): SessionEvent => ({ type: 'utterance', text, source: 'typed', result: r });
+  const typed = (r: ParseResult, text = 'bolo'): SessionEvent => ({ type: 'utterance', text, source: 'typed', result: r, date: TODAY });
 
   it('typed "nahi" while confirming discards to idle (no listening, no error)', () => {
     let s = run([typed(result({ actions: [full('w03')] })), { type: 'readback-done' }], noMic());
@@ -462,7 +463,7 @@ describe('ambiguous name candidates follow roster order', () => {
 
   it('an entry ambiguity is stored as Ramesh Yadav then Ramesh Kumar', () => {
     const r = engine.parse('Ramesh ko dedh hazaar advance diya.', byName);
-    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r });
+    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r, date: TODAY });
     expect(s.phase).toBe('asking-which');
     expect(s.ambiguity?.candidateIds).toEqual(['w01', 'w02']);
     expect(s.result?.ambiguities[0]?.candidateIds).toEqual(['w01', 'w02']);
@@ -470,7 +471,7 @@ describe('ambiguous name candidates follow roster order', () => {
 
   it('a hisaab query ambiguity is stored in the same order', () => {
     const r = engine.parse('Ramesh ka hafte ka hisaab.', byName);
-    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r });
+    const s = reduce(initialSession, { type: 'utterance', text: 'x', source: 'typed', result: r, date: TODAY });
     expect(s.phase).toBe('asking-which');
     expect(s.ambiguity?.candidateIds).toEqual(['w01', 'w02']);
   });

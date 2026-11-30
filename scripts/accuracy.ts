@@ -1,6 +1,6 @@
 // Parser accuracy on test/corpus.json. Run: node scripts/accuracy.ts  (also writes docs/ACCURACY.md)
 // Exact match per utterance: same set of actions (kind, worker, days or amount, implicit flag, correction from>to),
-// same ambiguities (by phonetic key of the heard name) and the same query.
+// same ambiguities (by phonetic key of the heard name), the same query, the same past day (dayOffset) and the same dayIssue.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from '../src/engine/index.ts';
@@ -22,8 +22,17 @@ export interface CorpusItem {
   text: string;
   script: 'latin' | 'devanagari' | 'mixed';
   category: string;
-  batch: 'A' | 'B' | 'C' | 'D';
-  expected: { actions: ExpectedAction[]; ambiguities: string[]; query?: Query; unknownNames?: string[] };
+  batch: 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+  expected: {
+    actions: ExpectedAction[];
+    ambiguities: string[];
+    query?: Query;
+    unknownNames?: string[];
+    /** Past day the utterance is about (-1 kal, -2 parso). Absent means today. Checked exactly. */
+    dayOffset?: -1 | -2;
+    /** Set when the day cannot be trusted; no actions are expected then. Checked exactly. */
+    dayIssue?: 'mixed' | 'future';
+  };
 }
 
 export interface ItemResult {
@@ -65,6 +74,14 @@ export function evaluateItem(item: CorpusItem): ItemResult {
   if (eq !== gq) {
     ok = false;
     notes.push(`query expected ${eq} got ${gq}`);
+  }
+  if (item.expected.dayOffset !== result.dayOffset) {
+    ok = false;
+    notes.push(`dayOffset expected ${item.expected.dayOffset ?? 'none'} got ${result.dayOffset ?? 'none'}`);
+  }
+  if (item.expected.dayIssue !== result.dayIssue) {
+    ok = false;
+    notes.push(`dayIssue expected ${item.expected.dayIssue ?? 'none'} got ${result.dayIssue ?? 'none'}`);
   }
   if (item.expected.unknownNames && JSON.stringify(item.expected.unknownNames) !== JSON.stringify(result.unknownNames)) {
     ok = false;
@@ -121,7 +138,8 @@ function main(): void {
   md.push(`**Overall: ${ok}/${total} utterances exact match (${(accuracy * 100).toFixed(1)}%).**`);
   md.push('');
   md.push('An utterance counts as correct only if the parser returns exactly the expected set of actions (worker, days or amount, implicit flag,');
-  md.push('correction from/to), exactly the expected ambiguities, and the expected query. Partial credit is not given.');
+  md.push('correction from/to), exactly the expected ambiguities, the expected query, the expected past day (dayOffset: kal, parso) and the expected');
+  md.push('dayIssue (a day that cannot be trusted: mixed or future). Partial credit is not given.');
   md.push('');
   md.push(...table('Category', byCat));
   md.push('');
@@ -142,7 +160,31 @@ function main(): void {
   md.push('  gaps, so the first run, before any fix, was poor: 4/34 (11.8%; one date case, "two days ago", was dropped afterwards as a known');
   md.push('  weakness, leaving 33). The fixes were general (post-name exception words, "aa gaye" and "prejent" as the present verb, whole-rupee');
   md.push('  rounding, English day counts), and batch D now passes. Treat batch D as a regression set, not as unseen data.');
-  md.push('- So the honest expectation on unseen Hinglish of this kind is about 93%, not 100%.');
+  md.push('- Batch E (79 utterances) was written for the day and crew features that did not exist yet: past days ("kal", "parso", "bite kal",');
+  md.push('  "yesterday"), future and mixed days (no save), "baaki chhutti" / "sirf Raju aur Suresh aaye" (the rest are absent), "koi nahi aaya" /');
+  md.push('  "kaam band tha" (nobody came), plus negatives that only contain kal ("Kalu", "kal baarish hogi", "kal ka hisaab"). It was run once');
+  md.push('  before any fix. First run: 16/79 (20.3%). The 16 that passed were mostly the negatives and "aaj" lines that need no new behaviour.');
+  md.push('  One of the 63 failures was a wrong expectation in the test set ("nahi nahi aaj Suresh aadha din" also reports the correction 1 to 0.5);');
+  md.push('  the engine was already right and the expectation was fixed. The rest were fixed generally (day markers and tense cues, a clause');
+  md.push('  analysis for two days in one sentence, "baaki"/"sirf"/"koi nahi" fills) and batch E now passes. One older item changed:');
+  md.push('  c252 ("Suresh ko kal paanch sau diye the") now expects dayOffset -1, because kal with a money word is the past.');
+  md.push('- After that, about 170 fresh lines were probed by hand (not in the corpus) for saves on the wrong person, day or amount. They found');
+  md.push('  nine real problems, all fixed generally: "pichhle hafte Raju aaya tha" was saved for today, "Suresh kal nahi aaya, aaj aaya" dropped');
+  md.push('  today, "Raju ne Suresh ko 500 advance diya" gave Raju the advance too, a name before a comma took the amount meant for the next name,');
+  md.push('  "kal Raju chhutti mangega" was read as the past, "kal ... aaj bhi nahi" and "kal ... parso poora din" lost the second day, and a');
+  md.push('  promise ("kal aur dunga") blocked the entry for today. Their regression tests are in test/engine/days.test.ts.');
+  md.push('- An independent review then ran about 350 fresh lines and found 13 kinds of wrong save: both workers in "Raju aur Suresh ne 500 liya",');
+  md.push('  "koi absent nahi" and "sab nahi aaye" read as everyone absent, two days without a pause, a plan for tomorrow read as yesterday, "bas" as a');
+  md.push('  filler marking the crew absent, "kaam band ho gaya", an unknown name in a list, "baaki chhutti" with nobody named, and more. All are fixed,');
+  md.push('  mostly by refusing (nothing saved, say it again) when the day, the person or "the rest" is not certain. The lines are tests in');
+  md.push('  test/engine/review.test.ts. One batch E item changed: c448 ("baaki chhutti" alone) now saves nothing, because workers saved');
+  md.push('  a moment earlier would have been marked absent.');
+  md.push('- Batch F (60 utterances, old and new features mixed) was written after those fixes and run once before any tuning.');
+  md.push('  First run: 53/60 (88.3%). Of the seven failures two would have saved a wrong value ("paanch paanch sau" as 5 rupees, and a');
+  md.push('  missed "galti se bol diya" correction), one saved the named workers but not the rest, and four saved nothing.');
+  md.push('  Four were then fixed generally; three that save nothing are left failing.');
+  md.push('- So the honest expectation on unseen Hinglish of the older kinds is about 88% to 93% (batches B, C and F), not 100%; brand-new features score far lower on first contact');
+  md.push('  (batch E: 20.3%) until the cases they expose are generalised.');
   md.push('- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words); the real-speech accuracy');
   md.push('  of Chrome and Wispr Flow is measured separately and is not in this table.');
   md.push('');
@@ -153,11 +195,17 @@ function main(): void {
   md.push('');
   md.push('## Known weaknesses');
   md.push('');
-  md.push('- No dates: "kal" (yesterday) is ignored, every entry is for the day it is saved.');
-  md.push('- "Baaki chhutti" (the rest are absent) is not understood; only "sab aaye" fills in the rest of the crew.');
+  md.push('- Only today, kal and parso are dates. "Pichhle hafte", a weekday, "5 tarikh ko" or "do din pehle" are not understood as dates: the');
+  md.push('  utterance is refused as a mixed day (nothing is saved) instead of being saved for today.');
+  md.push('- One utterance is one day. "Kal Raju aadha din, aaj Suresh poora din" is refused (mixed), not split. A day correction ("kal... nahi nahi, aaj")');
+  md.push('  is only followed when the cue stands right before the new day word; "Raju kal se nahi aaya" (since yesterday) is refused as mixed.');
+  md.push('- "Aaj Raju nahi aayega" (a future verb with "aaj") is not understood and saves nothing; only kal and parso trigger the future check.');
+  md.push('- A present habit ("Raju aaj kal late aata hai") is still saved as present, and "advance 500 Raju ko, 300 Suresh ko" drops the second pair.');
+  md.push('- "Baaki chhutti" and "sirf Raju aur Suresh aaye" fill the rest of the crew only with a verb or status after them; "baaki nahi" alone and');
+  md.push('  a list with an unrecognised name ("sirf Gulab aur Raju aaye") mark nobody absent, on purpose.');
   md.push('- An amount needs a word that says what it is (advance, udhaar, kharchi, payment, bhugtan, diye); a bare "Sunita ko 350" is dropped.');
   md.push('- Names that are not on the roster and are spelled very differently from it are reported as unknown or missed.');
-  md.push('- Hard cases the corpus does not cover: a name followed by a noun the parser knows ("Raju ka kaam aaya"), and dates ("kal", "parso").');
+  md.push('- Hard cases the corpus does not cover: a name followed by a noun the parser knows ("Raju ka kaam aaya").');
   md.push('- Numbers above lakh and mixed "sau"/"hazaar" orders ("do sau ek hazaar") are not parsed.');
   md.push('');
   mkdirSync(new URL('../docs/', import.meta.url), { recursive: true });

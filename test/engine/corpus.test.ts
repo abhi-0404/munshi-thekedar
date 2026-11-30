@@ -27,6 +27,22 @@ describe('corpus', () => {
     for (const c of corpus) for (const a of c.expected.actions) expect(ids.has(a.workerId), c.id).toBe(true);
   });
 
+  it('batch E covers past days, future and mixed days, the rest absent and nobody, in all three scripts', () => {
+    const e = corpus.filter((c) => c.batch === 'E');
+    expect(e.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(e.map((c) => c.script))).toEqual(new Set(['latin', 'devanagari', 'mixed']));
+    expect(e.some((c) => c.expected.dayOffset === -1)).toBe(true);
+    expect(e.some((c) => c.expected.dayOffset === -2)).toBe(true);
+    expect(e.some((c) => c.expected.dayIssue === 'future')).toBe(true);
+    expect(e.some((c) => c.expected.dayIssue === 'mixed')).toBe(true);
+    expect(e.some((c) => c.expected.actions.some((a) => a.implicit && a.days === 0))).toBe(true);
+    expect(e.filter((c) => c.category === 'negative').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('every dayIssue item expects nothing to be saved', () => {
+    for (const c of corpus) if (c.expected.dayIssue) expect(c.expected.actions, c.id).toEqual([]);
+  });
+
   it('overall exact-match accuracy is at least 0.90', () => {
     const failures = results.filter((r) => !r.ok);
     if (failures.length) console.log(`Corpus failures (${failures.length}/${results.length}):\n` + failures.map(describeFailure).join('\n'));

@@ -15,7 +15,7 @@ function runDemo(today: string, saveAttendance: boolean): Entry[] {
   const entries = [...seed.entries];
   let n = 0;
   const save = (text: string, pick?: string) => {
-    let s = reduce(initialSession, { type: 'utterance', text, source: 'typed', result: engine.parse(text, seed.workers) });
+    let s = reduce(initialSession, { type: 'utterance', text, source: 'typed', result: engine.parse(text, seed.workers), date: '2026-11-28' });
     if (pick) s = reduce(s, { type: 'reply', reply: { kind: 'choice', workerId: pick } });
     expect(s.phase).toBe('reviewing');
     for (const e of resultToEntries(s.result!, today, text, 'typed')) {

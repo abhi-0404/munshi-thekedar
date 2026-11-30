@@ -3,6 +3,23 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export const LINE_ALL = 'Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din.';
 export const LINE_RAMESH_ADVANCE = 'Ramesh ko dedh hazaar advance diya.';
 export const LINE_HISAAB = 'Ramesh Kumar ka hafte ka hisaab.';
+export const LINE_KAL_RAJU = 'Kal Raju aadha din aaya tha.';
+
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const two = (n: number): string => String(n).padStart(2, '0');
+
+/** The local date `n` days from now as YYYY-MM-DD (n = -1 is yesterday), the same clock the app uses. */
+export function isoOffset(n: number, from: Date = new Date()): string {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + n);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+/** "Sat 28 Nov", written independently of the app's helper. */
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${DOW[new Date(y, m - 1, d).getDay()]} ${d} ${MON[m - 1]}`;
+}
 
 /**
  * Makes the page deterministic in headless Chromium: speechSynthesis resolves quickly (so read-backs finish)

@@ -1,7 +1,26 @@
 import { useMemo } from 'react';
 import type { Engine, Worker } from '../../engine/types.ts';
-import { formatRupee } from '../format.ts';
-import type { SessionState } from '../session.ts';
+import { dayWordEn, formatPastDay, formatRupee, type PastDayOffset } from '../format.ts';
+import { dayIssueText, type SessionState } from '../session.ts';
+
+const DAY_ISSUE_EN: Record<'mixed' | 'future', string> = {
+  mixed: 'One day at a time. Nothing was saved.',
+  future: 'A coming day cannot be marked. Nothing was saved.',
+};
+
+/** Shown when the pending entry is about a day that is not today ("Kal, Sat 28 Nov"). */
+function DayBadge({ offset, date }: { offset: PastDayOffset; date: string }) {
+  return (
+    <p className="day-badge" role="status" data-testid="day-badge">
+      <span className="sr-only">Dhyan dein, ye hazri </span>
+      <b className="day-badge-day">{formatPastDay(offset, date)}</b>
+      <span className="sr-only"> ki hai, aaj ki nahi.</span>
+      <span className="day-badge-note" aria-hidden="true">
+        aaj nahi
+      </span>
+    </p>
+  );
+}
 
 interface ReviewPanelProps {
   state: SessionState;
@@ -36,16 +55,31 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
     }
   }, [engine, phase, ambiguity, roster]);
 
+  const dayIssue = state.notice === 'day-issue' && (phase === 'idle' || phase === 'listening') ? (result?.dayIssue ?? null) : null;
+  const dayIssueSay = useMemo(() => (dayIssue && result ? dayIssueText(engine, result, roster) : ''), [engine, dayIssue, result, roster]);
+  const pastOffset = result?.dayOffset && state.date && phase !== 'idle' && phase !== 'listening' ? result.dayOffset : null;
+
   const unknown = result?.unknownNames ?? [];
   const lowConfidenceIdle = phase === 'idle' && state.notice === 'low-confidence';
   const showUnknown = unknown.length > 0 && (phase !== 'idle' || lowConfidenceIdle) && phase !== 'saved';
   const candidates =
     ambiguity?.candidateIds.map((id) => roster.find((w) => w.id === id)).filter((w): w is Worker => !!w) ?? [];
 
-  if (phase === 'idle' && !lowConfidenceIdle) return null;
+  if (phase === 'idle' && !lowConfidenceIdle && !dayIssue) return null;
 
   return (
     <section className={`review review-${phase}`} aria-label="Check karke save karein">
+      {pastOffset && phase !== 'saved' && <DayBadge offset={pastOffset} date={state.date} />}
+
+      {dayIssue && (
+        <div className="warn" role="alert">
+          <p className="lang-hi" lang="hi">
+            {dayIssueSay}
+          </p>
+          <span className="sub">{DAY_ISSUE_EN[dayIssue]}</span>
+        </div>
+      )}
+
       {showUnknown && (
         <div className="warn" role="alert">
           <b>Ye naam roster mein nahi mile:</b> {unknown.join(', ')}. Crew tab mein jodiye ya dobara boliye.
@@ -110,8 +144,17 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
             ✓
           </span>
           <span>
-            Save ho gaya: {state.savedCount} entry
-            <span className="sub"> saved to the ledger</span>
+            {pastOffset ? (
+              <>
+                Save ho gaya: {formatPastDay(pastOffset, state.date)} ki {state.savedCount} entry
+                <span className="sub"> saved for {dayWordEn(pastOffset)}, not today</span>
+              </>
+            ) : (
+              <>
+                Save ho gaya: {state.savedCount} entry
+                <span className="sub"> saved to the ledger</span>
+              </>
+            )}
           </span>
           <button type="button" className="btn btn-quiet" onClick={onDismiss}>
             Theek hai

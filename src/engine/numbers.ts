@@ -215,9 +215,12 @@ interface Atom {
   end: number;
 }
 
+/** Tea, not six: "chai" sounds like "chhah" ("sau rupaye chai ke" is 100, not 106). */
+const TEA = new Set(['chai', 'chaai', 'chaay', 'cha', 'chaye', 'chaaye']);
+
 function smallWord(t: string | undefined): number | undefined {
   if (t === undefined || !/^[a-z]/.test(t)) return undefined;
-  if (t === 'k') return undefined;
+  if (t === 'k' || TEA.has(t)) return undefined;
   return SMALL.get(phoneticKey(t));
 }
 
@@ -225,7 +228,7 @@ function atomAt(tokens: string[], i: number): Atom | null {
   const t = tokens[i];
   if (t === undefined || isBoundary(t)) return null;
   if (/^\d+(\.\d+)?$/.test(t)) return { value: Number(t), end: i + 1 };
-  if (!/^[a-z]/.test(t)) return null;
+  if (!/^[a-z]/.test(t) || TEA.has(t)) return null;
   // English "twenty five"
   const en = EN_TENS.get(t);
   if (en !== undefined) {

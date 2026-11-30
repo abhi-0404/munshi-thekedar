@@ -3,6 +3,7 @@ import { API_BASE, ApiStore } from './apiStore.ts';
 import { LocalStore } from './localStore.ts';
 import type { Health, Store } from './types.ts';
 
+export { newSaveId } from './types.ts';
 export type { Health, NewEntry, Settings, Store, WorkerInput } from './types.ts';
 
 export const HEALTH_TIMEOUT_MS = 1500;

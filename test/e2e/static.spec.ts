@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { card, commitByTyping, haanButton, LINE_ALL, openApp, say, stubSpeech } from './helpers.ts';
+import { card, commitByTyping, haanButton, isoOffset, LINE_ALL, LINE_KAL_RAJU, openApp, say, shortDate, stubSpeech } from './helpers.ts';
 
 // Served under /munshi-thekedar/ with no /api: the app must fall back to browser storage.
 test.beforeEach(async ({ page }) => {
@@ -33,4 +33,24 @@ test('6. static mode uses "This phone only" storage and the attendance flow work
   await expect(page.locator('.count-full')).toContainText('17');
   await expect(card(page, 'Raju')).toHaveClass(/card-absent/);
   await expect(chips).toContainText('This phone only');
+});
+
+// ENGINE: needs the parser to understand "kal" (dayOffset).
+test('6b. static mode saves "kal" to yesterday in browser storage and leaves today alone', async ({ page }) => {
+  const kal = isoOffset(-1);
+  await openApp(page);
+  await say(page, LINE_KAL_RAJU);
+  await expect(page.getByTestId('day-badge')).toContainText(`Kal, ${shortDate(kal)}`);
+  await expect(card(page, 'Raju').locator('.card-now')).toHaveText('Aadha din');
+  await commitByTyping(page);
+  await expect(page.locator('.saved')).toContainText(`Kal, ${shortDate(kal)}`);
+
+  const stored = await page.evaluate(() => JSON.parse(window.localStorage.getItem('munshi.entries.v1') ?? '[]') as { date: string; action: { workerId: string; days?: number }; createdAt: string }[]);
+  const raju = stored.filter((e) => e.date === kal && e.action.workerId === 'w04');
+  expect(raju.length).toBe(2);
+  expect(raju.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1)?.action.days).toBe(0.5);
+  expect(stored.some((e) => e.date === isoOffset(0))).toBe(false);
+
+  await page.reload();
+  await expect(page.locator('.count-unmarked')).toContainText('18');
 });

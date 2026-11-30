@@ -6,6 +6,7 @@ export const SAMPLE_LINES: { label: string; text: string }[] = [
   { label: 'Ramesh advance (kaun sa?)', text: 'Ramesh ko dedh hazaar advance diya.' },
   { label: 'Wispr Flow style line', text: 'Pappu ki dedh hazri, aur Manoj aadha din.' },
   { label: 'Hisaab', text: 'Ramesh Kumar ka hafte ka hisaab.' },
+  { label: 'Kal ki hazri', text: 'Kal Raju aadha din aaya tha.' },
 ];
 
 interface DemoPanelProps {

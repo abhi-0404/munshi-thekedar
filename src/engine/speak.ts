@@ -94,33 +94,57 @@ function actionPhrase(a: Action, roster: Worker[]): string {
   return `${name}, ${numberToHindiWords(a.amount)} का भुगतान`;
 }
 
-/** Hindi sentence to read back what was understood, ending in "सही है?". */
+/** What to say instead of a read-back when the day cannot be trusted (nothing is saved then). */
+const DAY_ISSUE_TEXT: Record<'mixed' | 'future', string> = {
+  mixed: 'एक बार में एक ही दिन बताइए, सिर्फ़ आज, कल या परसों।',
+  future: 'सिर्फ़ काम हो चुके दिन ही दर्ज हो सकते हैं।',
+};
+
+/** How a past day is spoken at the start of the read-back. */
+const DAY_OFFSET_TEXT: Record<'-1' | '-2', string> = { '-1': 'बीते कल', '-2': 'परसों' };
+
+/** Names that share a status, in order of first appearance: "राजू, पप्पू छुट्टी". */
+function groupByDays(attendance: Extract<Action, { kind: 'attendance' }>[], roster: Worker[]): string[] {
+  const order: number[] = [];
+  const byDays = new Map<number, string[]>();
+  for (const a of attendance) {
+    const w = workerById(roster, a.workerId);
+    if (!w) continue;
+    if (!byDays.has(a.days)) {
+      byDays.set(a.days, []);
+      order.push(a.days);
+    }
+    byDays.get(a.days)!.push(shortName(w, roster));
+  }
+  return order.map((d) => `${byDays.get(d)!.join(', ')} ${dayLabel(d)}`);
+}
+
+/** Hindi sentence to read back what was understood, ending in "सही है?" (or a short instruction when the day is not usable). */
 export function readBack(result: ParseResult, roster: Worker[]): string {
+  if (result.dayIssue) return DAY_ISSUE_TEXT[result.dayIssue];
+  const when = result.dayOffset ? DAY_OFFSET_TEXT[String(result.dayOffset) as '-1' | '-2'] : '';
   const parts: string[] = [];
   const acts = result.actions;
   const attendance = acts.filter((a): a is Extract<Action, { kind: 'attendance' }> => a.kind === 'attendance');
-  const grouped = attendance.some((a) => a.implicit);
-  if (grouped) {
+  const implicit = attendance.filter((a) => a.implicit);
+  let leadDone = false;
+  if (implicit.length && implicit[0]!.days === 1) {
     const full = attendance.filter((a) => a.days === 1).length;
-    parts.push(full === roster.length ? 'आज सब लोग पूरा दिन' : `आज ${numberToHindiWords(full)} लोग पूरा दिन`);
+    const lead = when || 'आज';
+    parts.push(full === roster.length ? `${lead} सब लोग पूरा दिन` : `${lead} ${numberToHindiWords(full)} लोग पूरा दिन`);
     for (const a of attendance) if (a.days !== 1) parts.push(actionPhrase(a, roster));
+    leadDone = true;
+  } else if (implicit.length) {
+    // the rest are absent: "राजू, सुरेश पूरा दिन, बाकी सोलह छुट्टी"
+    const named = attendance.filter((a) => !a.implicit);
+    parts.push(...groupByDays(named, roster));
+    parts.push(named.length ? `बाकी ${numberToHindiWords(implicit.length)} छुट्टी` : implicit.length === roster.length ? 'सब छुट्टी' : `${numberToHindiWords(implicit.length)} लोग छुट्टी`);
   } else {
-    // group names that share a status: "राजू, पप्पू छुट्टी"
-    const order: number[] = [];
-    const byDays = new Map<number, string[]>();
-    for (const a of attendance) {
-      const w = workerById(roster, a.workerId);
-      if (!w) continue;
-      if (!byDays.has(a.days)) {
-        byDays.set(a.days, []);
-        order.push(a.days);
-      }
-      byDays.get(a.days)!.push(shortName(w, roster));
-    }
-    for (const d of order) parts.push(`${byDays.get(d)!.join(', ')} ${dayLabel(d)}`);
+    parts.push(...groupByDays(attendance, roster));
   }
   for (const a of acts) if (a.kind !== 'attendance') parts.push(actionPhrase(a, roster));
   if (!parts.length) return '';
+  if (when && !leadDone) parts[0] = `${when} ${parts[0]}`;
   return `${parts.join(', ')}। सही है?`;
 }
 
