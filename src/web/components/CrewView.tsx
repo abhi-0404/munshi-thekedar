@@ -2,11 +2,19 @@ import { useState } from 'react';
 import type { Worker } from '../../engine/types.ts';
 import { formatRupee, normalizePhone } from '../format.ts';
 import type { Store, WorkerInput } from '../store/index.ts';
+import { MANY, PAGE, matches } from '../list.ts';
+import { Icon } from './Icon.tsx';
 
 interface CrewViewProps {
   roster: Worker[];
   store: Store;
   onChanged: () => void;
+  /** Opens the form straight away (from "Pehla mazdoor jodiye"). */
+  startAdding?: boolean;
+  /** A name the mic heard that is not on the crew yet. */
+  startName?: string;
+  /** Puts the sample crew and week back (replaces everything). */
+  onSample: () => Promise<void>;
 }
 
 interface Draft {
@@ -54,8 +62,13 @@ function toInput(d: Draft): WorkerInput | string {
   return input;
 }
 
-export function CrewView({ roster, store, onChanged }: CrewViewProps) {
-  const [draft, setDraft] = useState<Draft | null>(null);
+export function CrewView({ roster, store, onChanged, startAdding, startName, onSample }: CrewViewProps) {
+  const [draft, setDraft] = useState<Draft | null>(startAdding ? { ...EMPTY, name: startName ?? '' } : null);
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const many = roster.length > MANY;
+  const found = many ? roster.filter((w) => matches(w.name, w.nameHi, query)) : roster;
+  const visible = many ? found.slice(0, shown) : found;
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -83,6 +96,18 @@ export function CrewView({ roster, store, onChanged }: CrewViewProps) {
     }
   }
 
+  const [sample, setSample] = useState<'idle' | 'sure' | 'busy' | 'done'>('idle');
+  async function reset() {
+    if (sample === 'idle' && roster.length > 0) {
+      setSample('sure');
+      return;
+    }
+    setSample('busy');
+    await onSample();
+    setSample('done');
+    setTimeout(() => setSample('idle'), 2500);
+  }
+
   async function remove(w: Worker) {
     if (!window.confirm(`${w.name} ko hata dein? Iski hazri bhi hat jayegi.`)) return;
     try {
@@ -98,10 +123,11 @@ export function CrewView({ roster, store, onChanged }: CrewViewProps) {
     <div className="crew">
       <div className="crew-head">
         <p className="sub-lg">
-          {roster.length} mazdoor <span className="sub">workers with daily rate</span>
+          {roster.length} mazdoor
         </p>
         <button type="button" className="btn btn-primary" onClick={() => { setDraft({ ...EMPTY }); setError(''); }}>
-          + Naya mazdoor
+          <Icon name="plus" />
+          Naya mazdoor
         </button>
       </div>
 
@@ -167,8 +193,24 @@ export function CrewView({ roster, store, onChanged }: CrewViewProps) {
         </p>
       )}
 
-      <ul className="crew-list">
-        {roster.map((w) => (
+      {many && (
+        <input
+          type="search"
+          className="search"
+          aria-label="Naam khojein"
+          placeholder="Naam khojein"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setShown(PAGE);
+          }}
+        />
+      )}
+      {roster.length === 0 && !draft && <p className="none">Jodte hi naam yahan dikhega</p>}
+      {many && found.length === 0 && <p className="none">Is naam ka koi nahi mila</p>}
+
+      <ul className="crew-list" hidden={visible.length === 0}>
+        {visible.map((w) => (
           <li key={w.id} className="crew-item">
             <div className="crew-main">
               <span className="crew-name">{w.name}</span>
@@ -177,12 +219,22 @@ export function CrewView({ roster, store, onChanged }: CrewViewProps) {
               </span>
             </div>
             <span className="crew-rate">{formatRupee(w.dailyRate)}<span className="sub">/din</span></span>
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => { setDraft(toDraft(w)); setError(''); }} aria-label={`${w.name} badlein`}>
-              Badlein
+            <button type="button" className="btn btn-quiet btn-icon" onClick={() => { setDraft(toDraft(w)); setError(''); }} aria-label={`${w.name} badlein`}>
+              <Icon name="pencil" />
             </button>
           </li>
         ))}
       </ul>
+      {found.length > visible.length && (
+        <button type="button" className="btn btn-quiet btn-more" onClick={() => setShown(shown + PAGE)}>
+          {found.length - visible.length} aur dikhao
+        </button>
+      )}
+
+      <button type="button" className="btn btn-quiet" disabled={sample === 'busy'} onClick={() => void reset()}>
+        <Icon name="back" />
+        {sample === 'done' ? 'Sample hafta wapas aa gaya' : sample === 'sure' ? 'Sab badal jayega. Pakka?' : 'Reset sample week'}
+      </button>
     </div>
   );
 }

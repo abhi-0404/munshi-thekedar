@@ -1,3 +1,4 @@
+import { Icon } from './Icon.tsx';
 import { useMemo } from 'react';
 import type { Engine, Worker } from '../../engine/types.ts';
 import { dayWordEn, formatPastDay, formatRupee, type PastDayOffset } from '../format.ts';
@@ -32,9 +33,11 @@ interface ReviewPanelProps {
   onPick: (workerId: string) => void;
   onRetry: () => void;
   onDismiss: () => void;
+  /** Opens the crew form with this name filled in. */
+  onAddName?: (name: string) => void;
 }
 
-export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick, onRetry, onDismiss }: ReviewPanelProps) {
+export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick, onRetry, onDismiss, onAddName }: ReviewPanelProps) {
   const { phase, result, ambiguity } = state;
 
   const readBack = useMemo(() => {
@@ -61,7 +64,7 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
 
   const unknown = result?.unknownNames ?? [];
   const lowConfidenceIdle = phase === 'idle' && state.notice === 'low-confidence';
-  const showUnknown = unknown.length > 0 && (phase !== 'idle' || lowConfidenceIdle) && phase !== 'saved';
+  const showUnknown = unknown.length > 0 && state.hint?.kind !== 'unknown-name' && (phase !== 'idle' || lowConfidenceIdle) && phase !== 'saved';
   const candidates =
     ambiguity?.candidateIds.map((id) => roster.find((w) => w.id === id)).filter((w): w is Worker => !!w) ?? [];
 
@@ -86,10 +89,23 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
         </div>
       )}
 
-      {phase === 'listening' && state.notice === 'low-confidence' && (
-        <p className="note">Samajh nahi aaya, dobara boliye. Mic khula hai.</p>
+      {state.notice === 'low-confidence' && state.hint && state.hint.kind !== 'example' && (
+        <div className="hint">
+          <p className="readback lang-hi" lang="hi">
+            {state.hint.say}
+          </p>
+          {state.hint.name && onAddName && (
+            <button type="button" className="btn btn-primary" onClick={() => onAddName(state.hint?.name ?? '')}>
+              <Icon name="plus" />
+              {state.hint.name} ko jodiye
+            </button>
+          )}
+        </div>
       )}
-      {lowConfidenceIdle && (
+      {phase === 'listening' && state.notice === 'low-confidence' && (!state.hint || state.hint.kind === 'example') && (
+        <p className="note">Samajh nahi aaya, dobara boliye. Jaise "Raju aadha din".</p>
+      )}
+      {lowConfidenceIdle && (!state.hint || state.hint.kind === 'example') && (
         <p className="note">
           Samajh nahi aaya. Naam aur din saaf likhiye, jaise "Pappu dedh hazri".
           <span className="sub">Could not understand that line. Try again.</span>
@@ -101,7 +117,7 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
           <p className="ask-q lang-hi" lang="hi">
             {question || `${ambiguity?.heard ?? ''}: kaun sa?`}
           </p>
-          <p className="sub">Which one? Tap a name{micOn ? ' or say it' : ''}.</p>
+          <p className="sr-only">Which one? Tap a name{micOn ? ' or say it' : ''}.</p>
           <div className="choices">
             {candidates.map((w) => (
               <button key={w.id} type="button" className="btn btn-choice" onClick={() => onPick(w.id)}>
@@ -113,6 +129,7 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
             ))}
           </div>
           <button type="button" className="btn btn-quiet" onClick={onNo}>
+            <Icon name="back" />
             Nahi, dobara bolunga
           </button>
         </div>
@@ -127,12 +144,12 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
           )}
           <div className="confirm-row">
             <button type="button" className="btn btn-yes" onClick={onYes} disabled={phase === 'saving'}>
+              <Icon name="check" />
               Haan, save
-              <span className="btn-sub">Yes, save</span>
             </button>
             <button type="button" className="btn btn-no" onClick={onNo} disabled={phase === 'saving'}>
+              <Icon name="cross" />
               Nahi
-              <span className="btn-sub">No, re-record</span>
             </button>
           </div>
         </div>
@@ -141,7 +158,7 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
       {phase === 'saved' && (
         <div className="saved" role="status">
           <span className="saved-tick" aria-hidden="true">
-            ✓
+            <Icon name="check" />
           </span>
           <span>
             {pastOffset ? (
@@ -152,7 +169,6 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
             ) : (
               <>
                 Save ho gaya: {state.savedCount} entry
-                <span className="sub"> saved to the ledger</span>
               </>
             )}
           </span>

@@ -92,4 +92,38 @@ describe('tts', () => {
     expect(tts.isSpeaking()).toBe(false);
     await expect(tts.speak('x')).resolves.toBeUndefined();
   });
+
+  it('speaks sentence by sentence and stays "speaking" in the pause between them', async () => {
+    const synth = installSynth();
+    const tts = await import('../../src/web/speech/tts.ts');
+    let done = false;
+    void tts.speak('आज सत्रह लोग पूरा दिन, राजू छुट्टी। सही है?').then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['आज सत्रह लोग पूरा दिन, राजू छुट्टी पर।']);
+    synth.speaking = false;
+    synth.spoken[0]!.onend?.();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(tts.isSpeaking()).toBe(true);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(synth.spoken[1]!.text).toBe('सही है?');
+    synth.speaking = false;
+    synth.spoken[1]!.onend?.();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(done).toBe(true);
+    expect(tts.isSpeaking()).toBe(false);
+  });
+
+  it('cancelling in the pause stops the remaining sentences', async () => {
+    const synth = installSynth();
+    const tts = await import('../../src/web/speech/tts.ts');
+    void tts.speak('एक। दो।');
+    await vi.advanceTimersByTimeAsync(10);
+    synth.speaking = false;
+    synth.spoken[0]!.onend?.();
+    await vi.advanceTimersByTimeAsync(20);
+    tts.cancelSpeech();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(synth.spoken).toHaveLength(1);
+    expect(tts.isSpeaking()).toBe(false);
+  });
 });

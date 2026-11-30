@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { addDays } from '../../shared/seed.ts';
+import { Icon } from './Icon.tsx';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Engine, Entry, Hisaab, Worker } from '../../engine/types.ts';
 import { formatDateShort, formatDays, formatRange, formatRupee, periodRange, type Period } from '../format.ts';
 import { speak } from '../speech/tts.ts';
@@ -22,9 +24,9 @@ interface HisaabViewProps {
 }
 
 const PERIODS: { id: Period; hi: string; en: string }[] = [
-  { id: 'week', hi: 'Is hafte', en: 'pichhle 7 din / last 7 days' },
-  { id: 'today', hi: 'Aaj', en: 'today' },
-  { id: 'all', hi: 'Sab', en: 'all time' },
+  { id: 'week', hi: 'Is hafte', en: 'pichhle 7 din' },
+  { id: 'today', hi: 'Aaj', en: '' },
+  { id: 'all', hi: 'Sab', en: '' },
 ];
 
 export function HisaabView({ roster, store, engine, today, contractorName, selection, onSelect, version }: HisaabViewProps) {
@@ -72,7 +74,7 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
       <div className="field-row">
         <label className="field">
           <span className="field-label">
-            Mazdoor <span className="sub">Worker</span>
+            Mazdoor
           </span>
           <select value={worker.id} onChange={(e) => onSelect({ ...selection, workerId: e.target.value })}>
             {roster.map((w) => (
@@ -96,7 +98,7 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
             onClick={() => onSelect({ ...selection, period: p.id })}
           >
             {p.hi}
-            <span className="sub">{p.en}</span>
+            {p.en && <span className="sub">{p.en}</span>}
           </button>
         ))}
       </div>
@@ -111,11 +113,44 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
 
       {hisaab && (
         <>
-          <div className="net" role="status">
+          <div className="net" key={`${worker.id}-${selection.period}-${hisaab.net}`}>
             <span className="net-label">
-              Dena hai <span className="sub">Net payable</span>
+              Dena hai
             </span>
-            <span className="net-amount">{formatRupee(hisaab.net)}</span>
+            <span className="net-amount" role="status">{formatRupee(hisaab.net)}</span>
+            {selection.period === 'week' && (
+              <ul className="week" aria-label="Pichhle 7 din">
+                {Array.from({ length: 7 }, (_, i) => {
+                  const iso = addDays(from, i);
+                  const days = hisaab.lines.find((l) => l.date === iso)?.days;
+                  const mark = days === undefined ? '' : days === 0 ? '✕' : days === 0.5 ? '½' : days === 1 ? '✓' : days === 1.5 ? '1½' : '2';
+                  const kind = days === undefined ? 'none' : days === 0 ? 'absent' : days === 0.5 ? 'half' : days === 1 ? 'full' : 'dedh';
+                  return (
+                    <li key={iso} style={{ '--i': i } as CSSProperties}>
+                      <span aria-hidden="true">{formatDateShort(iso).slice(0, 2)}</span>
+                      <span className={`dot dot-${kind}`} aria-label={`${formatDateShort(iso)}: ${days === undefined ? 'hazri nahi' : `${formatDays(days)} din`}`}>
+                        {mark}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="action-row">
+            <button type="button" className="btn btn-primary" onClick={() => void speak(engine.speakHisaab(hisaab, worker))}>
+              <Icon name="sound" />
+              Bolkar sunao
+            </button>
+            <a className="btn btn-wa" title={worker.phone ? `+${worker.phone}` : 'choose contact'} href={waHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="chat" />
+              WhatsApp payslip
+            </a>
+            <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
+              <Icon name="copy" />
+              {copied ? 'Copy ho gaya' : 'Copy'}
+            </button>
           </div>
 
           <dl className="sheet" aria-live="polite">
@@ -124,11 +159,11 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
               <dd>{formatDays(hisaab.days)}</dd>
             </div>
             <div className="sheet-row">
-              <dt>Roz (rate)</dt>
+              <dt>Roz</dt>
               <dd>{formatRupee(hisaab.dailyRate)}</dd>
             </div>
             <div className="sheet-row">
-              <dt>Kul kamai (gross)</dt>
+              <dt>Kul kamai</dt>
               <dd>{formatRupee(hisaab.gross)}</dd>
             </div>
             <div className="sheet-row sheet-minus">
@@ -142,20 +177,6 @@ export function HisaabView({ roster, store, engine, today, contractorName, selec
               </div>
             )}
           </dl>
-
-          <div className="action-row">
-            <button type="button" className="btn btn-primary" onClick={() => void speak(engine.speakHisaab(hisaab, worker))}>
-              Bolkar sunao
-              <span className="btn-sub">Read aloud</span>
-            </button>
-            <a className="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
-              WhatsApp payslip
-              <span className="btn-sub">{worker.phone ? `+${worker.phone}` : 'choose contact'}</span>
-            </a>
-            <button type="button" className="btn btn-quiet" onClick={() => void copy()}>
-              {copied ? 'Copy ho gaya' : 'Copy'}
-            </button>
-          </div>
 
           {hisaab.lines.length > 0 ? (
             <details className="days-list" open>

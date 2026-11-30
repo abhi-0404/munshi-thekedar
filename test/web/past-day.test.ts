@@ -6,7 +6,6 @@ import type { Action, Ambiguity, Engine, Entry, ParseResult, Worker } from '../.
 import { DEMO_ROSTER } from '../../src/shared/demo.ts';
 import { makeSeed } from '../../src/shared/seed.ts';
 import { buildCards, countStatuses } from '../../src/web/cards.ts';
-import { SAMPLE_LINES } from '../../src/web/components/DemoPanel.tsx';
 import { statusText } from '../../src/web/components/MicPanel.tsx';
 import { dayWord, dayWordEn, formatPastDay, weekRange } from '../../src/web/format.ts';
 import {
@@ -385,19 +384,8 @@ describe('computeHisaab with an entry for a day that already has one', () => {
   });
 });
 
-describe('demo chips', () => {
-  it('keeps the four scripted lines and adds "Kal ki hazri" after them', () => {
-    expect(SAMPLE_LINES.map((s) => s.text)).toEqual([
-      'Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din.',
-      'Ramesh ko dedh hazaar advance diya.',
-      'Pappu ki dedh hazri, aur Manoj aadha din.',
-      'Ramesh Kumar ka hafte ka hisaab.',
-      'Kal Raju aadha din aaya tha.',
-    ]);
-    expect(SAMPLE_LINES[4].label).toBe('Kal ki hazri');
-  });
-
-  it('the roster the chip names is unambiguous (one Raju)', () => {
+describe('demo crew', () => {
+  it('the roster is unambiguous for the "kal" line (one Raju)', () => {
     expect(DEMO_ROSTER.filter((w) => /raju/i.test(w.name))).toHaveLength(1);
   });
 });

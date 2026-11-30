@@ -6,6 +6,8 @@ import type { Sarvam } from './sarvam.ts';
 import { isIsoDate, isSaveId, validateEntriesBody, validateSettings, validateWorkerInput } from './validate.ts';
 
 export const JSON_LIMIT = 100 * 1024;
+/** "Sab aaye" on a big crew is one entry per worker. */
+export const ENTRIES_LIMIT = 1024 * 1024;
 export const AUDIO_LIMIT = 5 * 1024 * 1024;
 
 export interface RouteContext {
@@ -55,8 +57,8 @@ async function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
-  const raw = await readBody(req, JSON_LIMIT);
+async function readJson(req: IncomingMessage, limit = JSON_LIMIT): Promise<unknown> {
+  const raw = await readBody(req, limit);
   try {
     return JSON.parse(raw.toString('utf8'));
   } catch {
@@ -145,7 +147,7 @@ async function route(ctx: RouteContext, req: IncomingMessage, res: ServerRespons
       return sendJson(res, 200, store.listEntries(from, to));
     }
     if (method === 'POST') {
-      const body = await readJson(req);
+      const body = await readJson(req, ENTRIES_LIMIT);
       const v = validateEntriesBody(body, (wid) => store.workerExists(wid), ctx.today());
       if (!v.ok) throw new HttpError(400, 'validation failed', v.errors);
       const saveId = (body as { saveId?: unknown }).saveId;

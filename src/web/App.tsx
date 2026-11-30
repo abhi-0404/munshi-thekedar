@@ -5,14 +5,15 @@ import { DEMO_CONTRACTOR } from '../shared/demo.ts';
 import { buildCards, countStatuses } from './cards.ts';
 import { CardGrid } from './components/CardGrid.tsx';
 import { CrewView } from './components/CrewView.tsx';
-import { DemoPanel } from './components/DemoPanel.tsx';
+import { EmptyCrew } from './components/EmptyCrew.tsx';
 import { Header, Tabs, type Tab } from './components/Header.tsx';
 import { HisaabView, type HisaabSelection } from './components/HisaabView.tsx';
-import { MicButton, MicPanel, statusText } from './components/MicPanel.tsx';
+import { MicPanel } from './components/MicPanel.tsx';
 import { ReviewPanel } from './components/ReviewPanel.tsx';
 import { dayWord, formatDateShort, periodRange, summaryTodayHi, todayISO, type Period } from './format.ts';
 import { isReviewPhase, type Nav } from './session.ts';
 import { configureTts, speak } from './speech/tts.ts';
+import { answer as answerFor, answerAbout } from './talk.ts';
 import { createVoiceInput } from './speech/voice.ts';
 import { pickStore, type Health, type Store } from './store/index.ts';
 import { useVoiceFlow } from './useVoiceFlow.ts';
@@ -67,6 +68,10 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
   const today = useToday();
   const [tab, setTab] = useState<Tab>('aaj');
   const [roster, setRoster] = useState<Worker[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [adding, setAdding] = useState(0);
+  const [newName, setNewName] = useState('');
+  const [answer, setAnswer] = useState('');
   const [todayEntries, setTodayEntries] = useState<Entry[]>([]);
   const [contractor, setContractor] = useState(DEMO_CONTRACTOR);
   const [version, setVersion] = useState(0);
@@ -84,6 +89,7 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
       setHSel((cur) => (cur.workerId && w.some((x) => x.id === cur.workerId) ? cur : { ...cur, workerId: w[0]?.id ?? '' }));
       setVersion((v) => v + 1);
       setLoadError('');
+      setLoaded(true);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Data nahi mila');
     }
@@ -99,8 +105,21 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
 
   const onNav = useCallback(
     (nav: Nav) => {
-      if (nav.kind === 'summary-today') {
-        void speak(summaryTodayHi(countStatuses(cardsRef.current)));
+      if (nav.kind !== 'hisaab') {
+        const tell = (text: string) => {
+          setAnswer(text);
+          void speak(text);
+        };
+        const cards = cardsRef.current;
+        if (nav.kind === 'summary-today') tell(summaryTodayHi(countStatuses(cards)));
+        else if (nav.kind === 'about') tell(answerAbout(nav.about, cards));
+        else if (nav.ask === 'total') {
+          const { from, to } = periodRange('week', today);
+          void store
+            .entries(from, to)
+            .then((entries) => tell(answerFor('total', cards, new Date(), rosterRef.current.reduce((sum, w) => sum + Math.max(0, engine.computeHisaab(w, entries, from, to).net), 0))))
+            .catch(() => {});
+        } else tell(answerFor(nav.ask, cards));
         return;
       }
       const worker = rosterRef.current.find((w) => w.id === nav.workerId);
@@ -133,6 +152,14 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
   useEffect(() => {
     if (isReviewPhase(state.phase)) setTab('aaj');
   }, [state.phase]);
+
+  // Tapping a demo line far down the page must still bring the question into view.
+  const reviewing = isReviewPhase(state.phase);
+  useEffect(() => {
+    if (!reviewing) return;
+    const timer = setTimeout(() => document.querySelector('.review')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+    return () => clearTimeout(timer);
+  }, [reviewing, state.result]);
 
   // A pending entry about a past day ("kal ...") shows that day's cards, not today's: today's grid is untouched
   // by it, and the saved value of that day (if any) is shown struck through when the new one replaces it.
@@ -168,73 +195,95 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
     await reload();
   }, [flow, store, reload]);
 
-  const dockVisible = tab !== 'aaj' && (state.phase !== 'idle' || flow.micOn);
+  useEffect(() => {
+    if (state.phase !== 'idle' || state.notice) setAnswer('');
+  }, [state.phase, state.notice]);
+
+  // Nobody on the crew yet: every tab says what to do first.
+  const zero = loaded && roster.length === 0;
+  const addName = useCallback((name: string) => {
+    setNewName(name);
+    setTab('crew');
+    setAdding((n) => n + 1);
+  }, []);
+  const addFirst = useCallback(() => {
+    setNewName('');
+    setTab('crew');
+    setAdding((n) => n + 1);
+  }, []);
 
   return (
     <div className="app">
       <Header speech={voice.source} health={health} storage={store.kind} />
       <Tabs tab={tab} onChange={setTab} />
 
-      <main className="main">
-        {loadError && (
-          <p className="warn" role="alert">
-            {loadError}{' '}
-            <button type="button" className="btn btn-quiet btn-small" onClick={() => void reload()}>
-              Dobara
-            </button>
-          </p>
-        )}
-
-        <div id="panel-aaj" role="tabpanel" aria-labelledby="tab-aaj" hidden={tab !== 'aaj'}>
-          <MicPanel state={state} interim={flow.interim} micOn={flow.micOn} onToggleMic={flow.toggleMic} onSubmit={flow.submitText} />
-          <ReviewPanel
-            state={state}
-            roster={roster}
-            engine={engine}
-            micOn={flow.micOn}
-            onYes={() => flow.answer({ kind: 'yes' })}
-            onNo={() => flow.answer({ kind: 'no' })}
-            onPick={flow.pickCandidate}
-            onRetry={flow.retry}
-            onDismiss={flow.cancel}
-          />
-          <h2 className="section-title">
-            {pastOffset ? dayWord(pastOffset) : 'Aaj'} ki hazri <span className="sub">{formatDateShort(pastDate ?? today)}</span>
-          </h2>
-          <CardGrid cards={cards} label={pastOffset ? `${dayWord(pastOffset)} ka hisaab` : undefined} />
-          <DemoPanel onSample={(t) => flow.submitText(t, 'typed')} onReset={resetDemo} disabled={state.phase === 'saving'} />
-        </div>
-
-        <div id="panel-hisaab" role="tabpanel" aria-labelledby="tab-hisaab" hidden={tab !== 'hisaab'}>
-          {tab === 'hisaab' && (
-            <HisaabView
+      <div className="shell">
+        {!zero && (
+          <MicPanel state={state} interim={flow.interim} micOn={flow.micOn} onToggleMic={flow.toggleMic} onSubmit={flow.submitText} answer={answer}>
+            <ReviewPanel
+              state={state}
               roster={roster}
-              store={store}
               engine={engine}
-              today={today}
-              contractorName={contractor}
-              selection={hSel}
-              onSelect={setHSel}
-              version={version}
+              micOn={flow.micOn}
+              onYes={() => flow.answer({ kind: 'yes' })}
+              onNo={() => flow.answer({ kind: 'no' })}
+              onPick={flow.pickCandidate}
+              onRetry={flow.retry}
+              onDismiss={flow.cancel}
+              onAddName={(name) => {
+                flow.cancel();
+                addName(name);
+              }}
             />
+          </MicPanel>
+        )}
+        <main className="main">
+          {loadError && (
+            <p className="warn" role="alert">
+              {loadError}{' '}
+              <button type="button" className="btn btn-quiet btn-small" onClick={() => void reload()}>
+                Dobara
+              </button>
+            </p>
           )}
-        </div>
 
-        <div id="panel-crew" role="tabpanel" aria-labelledby="tab-crew" hidden={tab !== 'crew'}>
-          {tab === 'crew' && <CrewView roster={roster} store={store} onChanged={() => void reload()} />}
-        </div>
-      </main>
-
-      {tab !== 'aaj' && (
-        <div className={`dock ${dockVisible ? 'dock-open' : ''}`}>
-          {dockVisible && (
-            <div className="dock-text" role="status" aria-live="polite">
-              {flow.interim || statusText(state, flow.micOn)}
+          <div id="panel-aaj" role="tabpanel" aria-labelledby="tab-aaj" hidden={tab !== 'aaj'}>
+            {zero && (
+              <EmptyCrew title="Pehle apni crew jodiye" text="Ek baar naam aur roz ka rate. Phir bas bolkar hazri." onAdd={addFirst} onSample={resetDemo} />
+            )}
+            <div hidden={zero}>
+              <section className="crew-today" aria-label="Crew">
+                <h2 className="section-title">
+                  {pastOffset ? dayWord(pastOffset) : 'Aaj'} ki hazri <span className="sub">{formatDateShort(pastDate ?? today)}</span>
+                </h2>
+                <CardGrid cards={cards} label={pastOffset ? `${dayWord(pastOffset)} ka hisaab` : undefined} />
+              </section>
             </div>
-          )}
-          <MicButton small micOn={flow.micOn} phase={state.phase} onClick={flow.toggleMic} />
-        </div>
-      )}
+          </div>
+
+          <div id="panel-hisaab" role="tabpanel" aria-labelledby="tab-hisaab" hidden={tab !== 'hisaab'}>
+            {tab === 'hisaab' && zero && (
+              <EmptyCrew title="Abhi koi hisaab nahi" text="Crew jodiye aur ek din ki hazri boliye. Hisaab yahan ban jayega." onAdd={addFirst} onSample={resetDemo} />
+            )}
+            {tab === 'hisaab' && !zero && (
+              <HisaabView
+                roster={roster}
+                store={store}
+                engine={engine}
+                today={today}
+                contractorName={contractor}
+                selection={hSel}
+                onSelect={setHSel}
+                version={version}
+              />
+            )}
+          </div>
+
+          <div id="panel-crew" role="tabpanel" aria-labelledby="tab-crew" hidden={tab !== 'crew'}>
+            {tab === 'crew' && <CrewView key={adding} onSample={resetDemo} startName={newName} startAdding={adding > 0 && (zero || !!newName)} roster={roster} store={store} onChanged={() => void reload()} />}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

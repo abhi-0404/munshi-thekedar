@@ -1,6 +1,7 @@
 // Text to speech: Sarvam audio from /api/tts when available, otherwise speechSynthesis (hi-IN).
 // speak() resolves when the speech ends, is cancelled, or fails, so callers can always await it.
 import { API_BASE } from '../store/apiStore.ts';
+import { conversational, hindiVoices, isNeural, spokenParts, type SpokenPart } from './natural.ts';
 
 let useSarvam = false;
 let cancelCurrent: (() => void) | null = null;
@@ -10,12 +11,20 @@ let voiceCache: SpeechSynthesisVoice | null | undefined;
 let liveUtterance: SpeechSynthesisUtterance | null = null;
 let polling: ReturnType<typeof setInterval> | undefined;
 let speakingSarvam = false;
+/** The browser speech in progress. It covers the short pauses between sentences too. */
+let run: { stopped: boolean } | null = null;
 /** Who started the speech that is playing now (see cancelSpeech). */
 let currentOwner: object | null = null;
 
+let lastText = '';
+/** The last line the app spoke, as it was spoken (so the mic can tell its own echo from the person). */
+export function lastSpoken(): string {
+  return lastText;
+}
+
 /** True while a browser or Sarvam voice is speaking (or queued to speak). */
 export function isSpeaking(): boolean {
-  if (speakingSarvam || liveUtterance) return true;
+  if (speakingSarvam || liveUtterance || run) return true;
   if (!isTtsSupported()) return false;
   const synth = window.speechSynthesis;
   return synth.speaking || synth.pending;
@@ -29,13 +38,43 @@ export function isTtsSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
+const VOICE_KEY = 'munshi-voice';
+function savedVoice(): string | null {
+  try {
+    return localStorage.getItem(VOICE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** How many Hindi voices this browser offers (0 or 1 means there is nothing to choose). */
+export function voiceCount(): number {
+  return isTtsSupported() ? hindiVoices(window.speechSynthesis.getVoices()).length : 0;
+}
+
+/** Switches to the next Hindi voice, remembers it on this device and says hello in it. Returns its name. */
+export function nextVoice(): string {
+  const list = hindiVoices(window.speechSynthesis.getVoices());
+  const at = list.findIndex((v) => v.name === pickVoice()?.name);
+  const voice = list[(at + 1) % list.length];
+  if (!voice) return '';
+  try {
+    localStorage.setItem(VOICE_KEY, voice.name);
+  } catch {
+    // storage blocked: the choice lasts until the page closes
+  }
+  voiceCache = voice;
+  void speak('नमस्ते, मैं मुंशी हूँ। आज की हाज़िरी बोलिए।');
+  return voice.name;
+}
+
 function pickVoice(): SpeechSynthesisVoice | null {
   if (voiceCache) return voiceCache;
   if (!isTtsSupported()) return null;
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return null;
-  const norm = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase();
-  voiceCache = voices.find((v) => norm(v) === 'hi-in') ?? voices.find((v) => norm(v).startsWith('hi')) ?? null;
+  const list = hindiVoices(voices);
+  voiceCache = list.find((v) => v.name === savedVoice()) ?? list[0] ?? null;
   return voiceCache;
 }
 
@@ -47,7 +86,7 @@ if (isTtsSupported()) {
   });
 }
 
-function speakBrowser(text: string): Promise<void> {
+function speakPart({ text, rate, pitch }: SpokenPart): Promise<void> {
   return new Promise((resolve) => {
     if (!isTtsSupported()) {
       resolve();
@@ -56,8 +95,9 @@ function speakBrowser(text: string): Promise<void> {
     const synth = window.speechSynthesis;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'hi-IN';
-    u.rate = 0.95;
     const voice = pickVoice();
+    u.rate = rate;
+    u.pitch = isNeural(voice) ? 1 : pitch;
     if (voice) u.voice = voice;
     let done = false;
     let started = false;
@@ -94,6 +134,25 @@ function speakBrowser(text: string): Promise<void> {
   });
 }
 
+async function speakBrowser(text: string): Promise<void> {
+  const mine = { stopped: false };
+  run = mine;
+  try {
+    const parts = spokenParts(text);
+    for (const part of parts) {
+      if (mine.stopped) return;
+      await speakPart(part);
+      if (part !== parts[parts.length - 1] && !mine.stopped && isTtsSupported()) {
+        // An online voice already needs about half a second to start the next sentence.
+        const online = pickVoice()?.localService === false;
+        await new Promise((r) => setTimeout(r, online ? 0 : part.pause));
+      }
+    }
+  } finally {
+    if (run === mine) run = null;
+  }
+}
+
 async function speakSarvam(text: string): Promise<boolean> {
   let audio: HTMLAudioElement | null = null;
   let url = '';
@@ -108,7 +167,7 @@ async function speakSarvam(text: string): Promise<boolean> {
     const res = await fetch(`${API_BASE}/tts`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text, lang: 'hi-IN' }),
+      body: JSON.stringify({ text: conversational(text), lang: 'hi-IN' }),
     });
     if (!res.ok) return false;
     const blob = await res.blob();
@@ -141,6 +200,8 @@ async function speakSarvam(text: string): Promise<boolean> {
 export function cancelSpeech(owner?: object): void {
   if (owner && currentOwner !== owner) return;
   currentOwner = null;
+  if (run) run.stopped = true;
+  run = null;
   const c = cancelCurrent;
   cancelCurrent = null;
   c?.();
@@ -156,6 +217,7 @@ export async function speak(text: string, owner?: object): Promise<void> {
   if (!text.trim()) return;
   cancelSpeech();
   currentOwner = owner ?? null;
+  lastText = conversational(text);
   if (useSarvam && (await speakSarvam(text))) return;
   await speakBrowser(text);
 }

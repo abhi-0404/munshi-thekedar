@@ -12,8 +12,8 @@ export type RecognitionErrorCode =
 
 export interface RecognitionHandlers {
   onInterim?(text: string): void;
-  /** Final transcript. May be '' when nothing was heard. */
-  onFinal(text: string): void;
+  /** Final transcript, best guess first, then the recogniser's other guesses. May be '' when nothing was heard. */
+  onFinal(text: string, guesses?: string[]): void;
   onError(code: RecognitionErrorCode, message: string): void;
 }
 
@@ -149,6 +149,28 @@ export function collectTranscript(
   return { text: text.trim(), hasFinal };
 }
 
+export const MAX_GUESSES = 5;
+
+/**
+ * The whole utterance in up to five versions: the best guess, then the same utterance with one phrase swapped for one of
+ * its other guesses. Names and number words are where the first guess is most often wrong.
+ */
+export function collectGuesses(results: SpeechResultsLike, android: boolean = isAndroid()): string[] {
+  const best = collectTranscript(results, android).text;
+  const out = best ? [best] : [];
+  for (let i = 0; i < results.length && out.length < MAX_GUESSES; i++) {
+    const r = results[i];
+    const first = (r[0]?.transcript ?? '').trim();
+    for (let k = 1; k < r.length && out.length < MAX_GUESSES; k++) {
+      const other = (r[k]?.transcript ?? '').trim();
+      if (!first || !other) continue;
+      const text = best.replace(first, other);
+      if (!out.includes(text)) out.push(text);
+    }
+  }
+  return out;
+}
+
 export function startRecognition(opts: RecognitionOptions, h: RecognitionHandlers): RecognitionSession {
   const Ctor = getCtor();
   if (!Ctor) {
@@ -160,9 +182,10 @@ export function startRecognition(opts: RecognitionOptions, h: RecognitionHandler
   rec.lang = opts.lang ?? 'hi-IN';
   rec.continuous = !opts.stopOnFinal;
   rec.interimResults = true;
-  rec.maxAlternatives = 1;
+  rec.maxAlternatives = MAX_GUESSES;
 
   let text = '';
+  let guesses: string[] = [];
   let done = false;
   let aborted = false;
   let failed: { code: RecognitionErrorCode; message: string } | null = null;
@@ -186,12 +209,13 @@ export function startRecognition(opts: RecognitionOptions, h: RecognitionHandler
     clearTimers();
     if (aborted) return;
     if (failed && !text) h.onError(failed.code, failed.message);
-    else h.onFinal(text);
+    else h.onFinal(text, guesses);
   }
 
   rec.onresult = (e) => {
     const got = collectTranscript(e.results);
     text = got.text;
+    guesses = collectGuesses(e.results);
     h.onInterim?.(text);
     clearTimeout(silenceTimer);
     if (opts.stopOnFinal && got.hasFinal) {

@@ -58,21 +58,51 @@ async function noHorizontalOverflow(page: Page): Promise<void> {
 const todayHeading = (page: Page) => page.locator('#panel-aaj .section-title');
 const dayBadge = (page: Page) => page.getByTestId('day-badge');
 
-test.describe('demo chip and API (no parser needed)', () => {
-  test('P1. "Kal ki hazri" is the fifth chip, the other four are unchanged, and a click saves nothing', async ({ page, request }) => {
+test.describe('example line, questions and API', () => {
+  test('P1. there is no demo section, and one tap on the example line shows the read-back without saving', async ({ page, request }) => {
     await openApp(page);
-    const chips = page.locator('.demo-chips .chip-btn');
-    await expect(chips).toHaveCount(5);
-    await expect(chips.nth(4).locator('.chip-btn-label')).toHaveText('Kal ki hazri');
-    await expect(chips.nth(4).locator('.chip-btn-text')).toHaveText(LINE_KAL_RAJU);
-    await expect(chips.nth(0).locator('.chip-btn-label')).toHaveText('Sab aaye, Suresh correction');
-    await expect(chips.nth(3).locator('.chip-btn-label')).toHaveText('Hisaab');
-
+    await expect(page.getByText('Demo', { exact: true })).toHaveCount(0);
     const before = (await entriesOn(request)).length;
-    expect(before).toBe(90);
-    await chips.nth(4).click();
-    await page.waitForTimeout(600);
+    await page.locator('.example').click();
+    await expect(page.locator('.readback')).toBeVisible();
+    await expect(page.locator('.count-full')).toContainText('17');
     expect((await entriesOn(request)).length).toBe(before);
+  });
+
+  test('P3. a question is answered and saves nothing; an unknown name can be added to the crew', async ({ page, request }) => {
+    await openApp(page);
+    const before = (await entriesOn(request)).length;
+    await say(page, 'Raju aaya kya?');
+    await expect(page.locator('.answer')).not.toBeEmpty();
+    await expect(page.locator('.readback')).toHaveCount(0);
+    await say(page, 'आज कौन नहीं आया');
+    await expect(page.locator('.answer')).not.toBeEmpty();
+    await say(page, 'Abhishek aaya');
+    await page.getByRole('button', { name: /Abhishek ko jodiye/ }).click();
+    await expect(page.getByRole('heading', { name: 'Naya mazdoor' })).toBeVisible();
+    await expect(page.locator('.form input').first()).toHaveValue('Abhishek');
+    expect((await entriesOn(request)).length).toBe(before);
+  });
+
+  test('P4. on a laptop the speaking panel is on the right, full height, and never moves', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 900, 'laptop layout only');
+    await openApp(page);
+    const boxes = async () => {
+      await page.waitForTimeout(700); // entrance animations are over
+      return Promise.all(['.voice', '.voice .mic', '#typed'].map((q) => page.locator(q).boundingBox()));
+    };
+    const idle = await boxes();
+    const view = page.viewportSize()!;
+    const main = (await page.locator('.main').boundingBox())!;
+    expect(idle[0]!.x).toBeGreaterThan(main.x + main.width - 1);
+    expect(idle[0]!.y + idle[0]!.height).toBeGreaterThan(view.height - 30);
+    await say(page, 'Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din... nahi nahi, Suresh poora din.');
+    await expect(page.locator('.readback')).toBeVisible();
+    expect(await boxes()).toEqual(idle);
+    await commitByTyping(page);
+    expect(await boxes()).toEqual(idle);
+    await page.getByRole('tab', { name: /Hisaab/ }).click();
+    expect(await boxes()).toEqual(idle);
   });
 
   test('P2. the API accepts yesterday and the day before, and refuses a date two days ahead', async ({ request }) => {
@@ -100,7 +130,7 @@ test.describe('ENGINE: kal and parso entries', () => {
     expect(todayRows).toBeGreaterThan(0);
     await expect(todayHeading(page)).toContainText('Aaj ki hazri');
 
-    await page.locator('.demo-chips .chip-btn', { hasText: 'Kal ki hazri' }).click();
+    await say(page, LINE_KAL_RAJU);
     await expect(dayBadge(page)).toContainText(`Kal, ${shortDate(kal)}`);
     await expect(dayBadge(page)).toHaveAttribute('role', 'status');
     await expect(dayBadge(page)).toContainText('aaj ki nahi'); // the screen reader wording

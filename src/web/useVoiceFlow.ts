@@ -6,6 +6,8 @@ import { todayISO, type PastDayOffset } from './format.ts';
 import {
   dayIssueText,
   initialSession,
+  isWrittenSource,
+  LOW_CONFIDENCE,
   reduce,
   resultToEntries,
   routeText,
@@ -14,7 +16,8 @@ import {
   type Source,
 } from './session.ts';
 import { NOT_SUPPORTED_MESSAGE } from './speech/recognition.ts';
-import { cancelSpeech, isSpeaking, speak } from './speech/tts.ts';
+import { bestGuess, bestReply, isEcho, repair } from './speech/hear.ts';
+import { cancelSpeech, isSpeaking, lastSpoken, speak } from './speech/tts.ts';
 import type { ListenMode, VoiceInput } from './speech/voice.ts';
 import { newSaveId, type Store } from './store/index.ts';
 
@@ -31,7 +34,7 @@ export const SAY_SAVED_DAY: Record<PastDayOffset, string> = {
 };
 
 /** Quiet gap after the app stops talking, so the reply mic does not hear the tail of the speech. */
-export const MIC_OPEN_DELAY_MS = 300;
+export const MIC_OPEN_DELAY_MS = 400;
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface FlowEnv {
@@ -95,12 +98,16 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
         onInterim: (t) => {
           if (alive) setInterim(t);
         },
-        onResult: (text, source) => {
+        onResult: (text, source, guesses) => {
           if (!alive) return;
           sessRef.current = null;
           setMicOn(false);
           setInterim('');
-          const clean = text.trim();
+          const env = envRef.current;
+          const now = stateRef.current;
+          const heard = (guesses?.length ? guesses : [text]).map((g) => g.trim()).filter((g) => g && !isEcho(g, lastSpoken()));
+          const names = now.ambiguity?.candidateIds.map((id) => env.roster.find((w) => w.id === id)).filter((w): w is Worker => !!w) ?? [];
+          const clean = mode === 'reply' ? bestReply(env.engine, names, heard) : bestGuess(env.engine, env.roster, heard, LOW_CONFIDENCE);
           if (clean) route(clean, source, mode);
           else dispatch({ type: 'heard-nothing' });
         },
@@ -117,7 +124,7 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
     void (async () => {
       switch (s.phase) {
         case 'listening': {
-          if (s.notice === 'low-confidence') await say(SAY_LOW_CONFIDENCE);
+          if (s.notice === 'low-confidence') await say(s.hint?.say ?? SAY_LOW_CONFIDENCE);
           else if (s.notice === 'discarded') await say(SAY_DISCARDED);
           else if (s.notice === 'day-issue' && s.result) await say(dayIssueText(e.engine, s.result, e.roster));
           if (alive) {
@@ -127,6 +134,8 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
           break;
         }
         case 'idle': {
+          // Two lines in a row that could not be used: say what would work, and wait for a tap.
+          if (s.notice === 'low-confidence' && s.hint && !isWrittenSource(s.source)) await say(s.hint.say);
           // Typed text with a day problem: nothing saved, the instruction is spoken and shown.
           if (s.notice === 'day-issue' && s.result) await say(dayIssueText(e.engine, s.result, e.roster));
           break;
@@ -227,7 +236,7 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
     toggleMic,
     submitText: useCallback((text: string, source: Source) => {
       const clean = text.trim();
-      if (clean) route(clean, source, 'free');
+      if (clean) route(repair(clean), source, 'free');
     }, [route]),
     answer: useCallback((reply: Reply) => dispatch({ type: 'reply', reply }), []),
     pickCandidate: useCallback((workerId: string) => dispatch({ type: 'reply', reply: { kind: 'choice', workerId } }), []),

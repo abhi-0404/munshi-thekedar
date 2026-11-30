@@ -14,7 +14,7 @@ export const MAX_NAME = 60;
 export const MAX_RATE = 100000;
 export const MAX_AMOUNT = 1000000;
 export const MAX_TRANSCRIPT = 2000;
-export const MAX_ENTRIES_PER_POST = 200;
+export const MAX_ENTRIES_PER_POST = 1000;
 /** Oldest work day accepted (the app's "all time" range starts here). */
 export const MIN_ENTRY_DATE = '2000-01-01';
 /** A device in a time zone ahead of the server may already be on tomorrow's date: one day ahead is the limit. */

@@ -159,6 +159,13 @@ describe('entries', () => {
     }
   });
 
+  it('saves a whole day for a crew of 240 in one request', async () => {
+    const line = { ...entry('w02'), transcript: 'Aaj sab aaye, bas Raju chhutti pe hai, Suresh aadha din, nahi nahi, poora din. '.repeat(4) };
+    const res = await fetch(base + '/api/entries', json('POST', { entries: Array.from({ length: 240 }, () => line) }));
+    expect(res.status).toBe(201);
+    expect((await res.json()) as Entry[]).toHaveLength(240);
+  });
+
   it('rolls back the whole batch when one entry is invalid', async () => {
     const before = ((await (await fetch(base + '/api/entries')).json()) as Entry[]).length;
     const res = await fetch(base + '/api/entries', json('POST', { entries: [entry('w01'), entry('w02'), entry('no-such-worker')] }));

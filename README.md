@@ -42,13 +42,13 @@ Without Docker (Node 22.18+ or 24, pnpm):
 ```bash
 pnpm install
 pnpm build && pnpm start     # http://localhost:8080
-pnpm test                    # 1375 unit and API tests
-pnpm test:e2e                # 42 Playwright browser tests (phone and desktop)
+pnpm test                    # 1450 unit and API tests
+pnpm test:e2e                # 45 Playwright browser tests (phone and desktop)
 node scripts/accuracy.ts     # regenerates docs/ACCURACY.md
 ```
 Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to use Sarvam Saaras speech-to-text and Bulbul text-to-speech. Every variable is optional.
 
-Use Chrome (Android or desktop) and allow the microphone. The browser only allows the mic on **https or localhost**: on a phone, open the live site above (or `adb reverse tcp:8080 tcp:8080` and use http://localhost:8080). A plain `http://<laptop-ip>:8080` address will not get the mic. If speech is not available (for example on iPhone Safari), type or dictate with Wispr Flow into the text box, or tap a Demo button. The **Demo** chips at the bottom of the Aaj tab run the exact demo sentences through the real pipeline.
+Use Chrome (Android or desktop) and allow the microphone. The browser only allows the mic on **https or localhost**: on a phone, open the live site above (or `adb reverse tcp:8080 tcp:8080` and use http://localhost:8080). A plain `http://<laptop-ip>:8080` address will not get the mic. If speech is not available (for example on iPhone Safari), type or dictate with Wispr Flow into the text box, or tap the underlined example line. The sample crew and week come back from the Crew tab (Reset sample week).
 
 ## How it works
 ```
@@ -72,11 +72,14 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
 - Nothing is saved without a spoken or tapped "haan", and every entry keeps its raw transcript.
 - "Kal" and "parso" save to the right date, with the day shown before "haan". Two days in one sentence, or a coming day, are refused.
 - A retried save never records an advance twice.
+- Questions are answered and never saved: "Aaj kaun nahi aaya?", "Raju aaya kya?", "Kul kitna dena hai?". Anything outside the crew's work gets a short "I keep attendance, advances and pay" (there is no general chatbot).
+- A half line gets a follow-up question, and the next words complete it. An unknown name can be added to the crew with one tap.
+- Chrome's other guesses are tried when its first one makes no sense.
 - If a name is ambiguous, Munshi asks instead of guessing. If confidence is low, it says *"Samajh nahi aaya, dobara boliye"*.
 - No LLM is required. Optional cloud speech never blocks the core flow.
 
 ## Proof
-- **1417 automated tests**: 1158 engine, 63 server API, 154 web flow, plus 42 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
+- **1495 automated tests**: 1158 engine, 64 server API, 228 web flow, plus 45 Playwright browser tests at phone (360px) and desktop size, including the browser-only live-site mode. All run in CI on every push, along with a fresh-clone `docker compose up` check.
 - **Parser accuracy** on a 594-sentence Hinglish corpus (Roman, Devanagari and mixed, with the two-Ramesh roster): 591 of 594 exact on the current corpus. First runs on later batches: B 93.9%, C 92.9%, F 88.3%. Two batches aimed at known gaps or unbuilt features scored far lower at first (D 4/34 = 11.8%, E 16/79 = 20.3%) and are now regression sets. **Our estimate for typed lines of supported kinds is about 90%.** New phrasings can score much lower. See [docs/ACCURACY.md](docs/ACCURACY.md).
 - All corpus text is typed. Real speech recognition adds its own errors, which is why read-back and "haan" exist.
 
@@ -91,7 +94,7 @@ mic (Chrome Web Speech, hi-IN)  -or-  Sarvam Saaras (if key)  -or-  typed / Wisp
 ## Project layout
 ```
 src/engine/    Hinglish parser, hisaab, Hindi read-back (pure TS)
-src/web/       React app: mic, cards, review, hisaab, crew, demo chips
+src/web/       React app: mic, cards, review, hisaab, crew, questions and answers
 src/shared/    demo crew and sample week (shared by server and browser store)
 server/        node:http + node:sqlite API, static files, Sarvam adapter
 test/          engine, server and web tests; corpus.json

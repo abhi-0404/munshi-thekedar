@@ -5,6 +5,7 @@
 //                 |          ^  (asking-which, once per unclear name)
 //                 +-> idle (query: hisaab / summary)       any phase -> error
 //
+import { aboutOf, askOf, completed, hintFor, type About, type Ask, type Hint } from './talk.ts';
 import type { Action, Ambiguity, Engine, Entry, ParseResult, Reply, Worker } from '../engine/types.ts';
 import { addDays, todayISO, type Period } from './format.ts';
 
@@ -16,7 +17,7 @@ export type Phase = 'idle' | 'listening' | 'reviewing' | 'asking-which' | 'confi
 export type Notice = 'low-confidence' | 'unclear' | 'discarded' | 'nothing-heard' | 'day-issue' | null;
 
 /** Where the UI should go after a query. */
-export type Nav = { kind: 'hisaab'; workerId: string; period: Period } | { kind: 'summary-today' };
+export type Nav = { kind: 'hisaab'; workerId: string; period: Period } | { kind: 'summary-today' } | { kind: 'talk'; ask: Ask } | { kind: 'about'; about: About };
 
 export const LOW_CONFIDENCE = 0.6;
 /** After this many unclear replies in a row the app stops auto-listening and waits for the buttons. */
@@ -49,6 +50,10 @@ export interface SessionState {
   nav: Nav | null;
   error: string | null;
   savedCount: number;
+  /** What to say or do next after a line that was not enough. Kept until a line works, so it can be completed. */
+  hint: Hint | null;
+  /** Spoken lines in a row that could not be used: after two the mic stops opening by itself. */
+  lowCount: number;
 }
 
 export const initialSession: SessionState = {
@@ -67,6 +72,8 @@ export const initialSession: SessionState = {
   nav: null,
   error: null,
   savedCount: 0,
+  hint: null,
+  lowCount: 0,
 };
 
 export type SessionEvent =
@@ -74,7 +81,10 @@ export type SessionEvent =
   | { type: 'relisten' }
   | { type: 'mic-support'; supported: boolean }
   /** `date` is the work day the result is about, worked out when the text was parsed (see dateForResult). */
-  | { type: 'utterance'; text: string; source: Source; result: ParseResult; date: string }
+  | { type: 'utterance'; text: string; source: Source; result: ParseResult; date: string; hint?: Hint }
+  /** A question or a greeting: answered, never saved. */
+  | { type: 'talk'; text: string; source: Source; ask: Ask }
+  | { type: 'about'; text: string; source: Source; about: About }
   | { type: 'reply'; reply: Reply }
   | { type: 'readback-done' }
   | { type: 'heard-nothing' }
@@ -145,6 +155,7 @@ function wordCount(text: string): number {
 export interface RouteState {
   phase: Phase;
   ambiguity: Ambiguity | null;
+  hint?: Hint | null;
 }
 
 /**
@@ -168,8 +179,19 @@ export function routeText(
 ): SessionEvent {
   const waiting = s.phase === 'asking-which' || s.phase === 'confirming' || s.phase === 'reviewing';
   if (!waiting) {
+    const about = aboutOf(engine, roster, text);
+    if (about) return { type: 'about', text, source, about };
     const result = engine.parse(text, roster);
-    return { type: 'utterance', text, source, result, date: dateForResult(result, today) };
+    if (isUsableSentence(result)) return { type: 'utterance', text, source, result, date: dateForResult(result, today) };
+    const ask = askOf(text);
+    if (ask) return { type: 'talk', text, source, ask };
+    // "राजू" ... "आधा दिन": the words complete the line before them
+    const whole = s.hint?.partial ? completed(engine, roster, s.hint.partial, text, LOW_CONFIDENCE) : null;
+    if (whole) {
+      const r = engine.parse(whole, roster);
+      return { type: 'utterance', text: whole, source, result: r, date: dateForResult(r, today) };
+    }
+    return { type: 'utterance', text, source, result, date: dateForResult(result, today), hint: hintFor(engine, roster, text, result, LOW_CONFIDENCE) };
   }
 
   const fresh = engine.parse(text, roster);
@@ -225,7 +247,7 @@ function orderAmbiguities(result: ParseResult): ParseResult {
   };
 }
 
-function onUtterance(s: SessionState, text: string, source: Source, rawResult: ParseResult, date: string): SessionState {
+function onUtterance(s: SessionState, text: string, source: Source, rawResult: ParseResult, date: string, hint: Hint | null): SessionState {
   const result = orderAmbiguities(rawResult);
   const base: Partial<SessionState> = {
     transcript: text,
@@ -240,6 +262,8 @@ function onUtterance(s: SessionState, text: string, source: Source, rawResult: P
     nav: null,
     error: null,
     savedCount: 0,
+    hint: null,
+    lowCount: 0,
   };
   const q = result.query;
   if (q) {
@@ -265,11 +289,12 @@ function onUtterance(s: SessionState, text: string, source: Source, rawResult: P
   }
   if (result.confidence < LOW_CONFIDENCE || !isActionable(result)) {
     // Written text the engine could not use: say so and wait. Do not open the mic, the person is typing.
-    if (isWrittenSource(source)) return bump(s, { ...base, phase: 'idle', notice: 'low-confidence' });
+    if (isWrittenSource(source)) return bump(s, { ...base, hint, phase: 'idle', notice: 'low-confidence' });
     // Typing-only browser: there is no mic to keep open, wait for the next line.
-    if (!s.micSupported) return bump(s, { ...base, phase: 'idle', notice: 'low-confidence' });
-    // Spoken: keep the mic open, the UI says "Samajh nahi aaya, dobara boliye".
-    return bump(s, { ...base, phase: 'listening', notice: 'low-confidence' });
+    if (!s.micSupported) return bump(s, { ...base, hint, phase: 'idle', notice: 'low-confidence' });
+    // Spoken: say what is missing and keep the mic open, but never loop: after two such lines wait for a tap.
+    const lowCount = s.lowCount + 1;
+    return bump(s, { ...base, hint, lowCount, phase: lowCount < (hint?.partial ? MAX_UNCLEAR + 1 : MAX_UNCLEAR) ? 'listening' : 'idle', notice: 'low-confidence' });
   }
   if (result.ambiguities.length > 0) {
     return bump(s, { ...base, phase: 'asking-which', ambiguity: result.ambiguities[0] });
@@ -342,7 +367,8 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
   switch (e.type) {
     case 'start':
       if (s.phase === 'saving') return s;
-      return fresh(s, { phase: 'listening' });
+      // the half-line before it is kept, so "राजू" ... "आधा दिन" also works across a tap
+      return fresh(s, { phase: 'listening', hint: s.hint });
     case 'relisten':
       if (s.phase !== 'asking-which' && s.phase !== 'confirming') return s;
       return bump(s, { autoListen: true, unclearCount: 0, notice: null, error: null });
@@ -350,7 +376,13 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
       return s.micSupported === e.supported ? s : { ...s, micSupported: e.supported };
     case 'utterance':
       if (s.phase === 'saving') return s;
-      return onUtterance(s, e.text, e.source, e.result, e.date);
+      return onUtterance(s, e.text, e.source, e.result, e.date, e.hint ?? null);
+    case 'talk':
+      if (s.phase === 'saving') return s;
+      return fresh(s, { transcript: e.text, source: e.source, nav: { kind: 'talk', ask: e.ask } });
+    case 'about':
+      if (s.phase === 'saving') return s;
+      return fresh(s, { transcript: e.text, source: e.source, nav: { kind: 'about', about: e.about } });
     case 'reply':
       return onReply(s, e.reply);
     case 'readback-done':

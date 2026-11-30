@@ -15,7 +15,8 @@ export type ListenMode = 'free' | 'reply';
 
 export interface ListenHandlers {
   onInterim(text: string): void;
-  onResult(text: string, source: Entry['source']): void;
+  /** `guesses` are the recogniser's versions of the same words, best first (only browser speech has more than one). */
+  onResult(text: string, source: Entry['source'], guesses?: string[]): void;
   onError(code: RecognitionErrorCode, message: string): void;
 }
 
@@ -53,7 +54,7 @@ export function createVoiceInput(sarvamAvailable: boolean): VoiceInput {
       const startWeb = () =>
         startRecognition(opts, {
           onInterim: h.onInterim,
-          onFinal: (t) => h.onResult(t, 'web-speech'),
+          onFinal: (t, guesses) => h.onResult(t, 'web-speech', guesses),
           onError: h.onError,
         });
       if (source === 'web-speech' || (preferWeb && web)) return startWeb();
