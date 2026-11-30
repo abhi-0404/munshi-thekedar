@@ -2,7 +2,7 @@
 
 Team Billionaire. Code by Abhishek Kumar. Upload to YouTube as public or unlisted. The round rules say 3 minutes or less, so aim for 2:40 and never go past 2:55.
 
-Every spoken line, button label and number below was checked against the app source (`src/web/components/*`, `src/shared/demo.ts`) and the real engine on 28 Nov 2026. Hindi read-backs are what the engine actually returns.
+Every spoken line, button label and number below was checked against the app source (`src/web/components/*`, `src/shared/demo.ts`) and the real engine on 28 Nov 2026; the labels were updated for the new layout on 30 Nov and the core lines are run by the browser tests. Hindi read-backs are what the engine actually returns.
 
 ## 0. Before you press record
 
@@ -18,7 +18,7 @@ Every spoken line, button label and number below was checked against the app sou
 
 ## 1. Shot list
 
-Screen words in quotes are real labels from the app. "App says" lines are the Hindi read-back; the browser voice speaks them and they also show on screen. The voice says the same facts in a more conversational way ("राजू छुट्टी पर", "तो अब देना है, तीन हज़ार पचास रुपये"). The most natural voice is in Microsoft Edge on a laptop (Swara or Madhur Natural, picked automatically); test that its mic works before filming there. On a laptop the speaking panel stands still on the right and the crew fills the left; the speaker button in the header (only where there is more than one Hindi voice, as in Edge) switches the voice. Pick light or dark once with the moon/sun button and keep it for the whole video. On a phone the header chips read "Chrome speech", "Sarvam: key not set" and "This phone only" on the live site.
+Screen words in quotes are real labels from the app. "App says" lines are the Hindi read-back; the browser voice speaks them and they also show on screen. The voice says the same facts in a more conversational way ("राजू छुट्टी पर", "डेढ़ हज़ार", "तो अब देना है, तीन हज़ार पचास रुपये"). The most natural voice is in Microsoft Edge on a laptop (Swara or Madhur Natural, picked automatically); test that its mic works before filming there. On a laptop the speaking panel stands still on the right and the crew fills the left; the speaker button in the header (only where there is more than one Hindi voice, as in Edge) switches the voice. Pick light or dark once with the moon/sun button and keep it for the whole video. On a phone the header chips read "Chrome speech", "Sarvam: key not set" and "This phone only" on the live site.
 
 | Time | Shot | Say or do (exact) | On screen |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Screen words in quotes are real labels from the app. "App says" lines are the Hi
 | 0:45 to 1:20 | Wispr Flow dictation and the name question, in one take | Tap the box, dictate with Wispr Flow: "Ramesh ko dedh hazaar advance diya." Tap the send arrow. App says: "दो रमेश हैं। रमेश यादव या रमेश कुमार?" Santosh: "Kumar wala." (or tap "Ramesh Kumar"). App says: "रमेश कुमार, एक हज़ार पाँच सौ एडवांस। सही है?" Santosh: "Haan." If Flow changes the text, show what it returned | Box labelled "Ya yahan likhein". Two choice buttons "Ramesh Yadav" and "Ramesh Kumar" with role and rate. Then the read-back and "Save ho gaya". Voiceover: "It asks which Ramesh instead of guessing." |
 | 1:20 to 1:45 | Payday hisaab | Santosh: "Ramesh Kumar ka hafte ka hisaab." The app jumps to the "Hisaab" tab and speaks the total | Numbers (same on any weekday): App says: "साढ़े छह दिन, सात सौ रोज़, चार हज़ार पाँच सौ पचास। एडवांस एक हज़ार पाँच सौ कटा। देना है तीन हज़ार पचास।" Screen rows: "Din" 6.5, "Roz" Rs 700, "Kul kamai" Rs 4,550, "Advance kata" Rs 1,500, then "Dena hai" Rs 3,050. Buttons: "Bolkar sunao", "WhatsApp payslip", "Copy" |
 | 1:45 to 2:02 | WhatsApp payslip | Tap "WhatsApp payslip" (pick the second phone, or use the number set in Crew). Cut to the second phone: message arrives. Worker: "Haan saheb, hisaab saaf hai." | Payslip starts "Munshi hisaab", lists each day and each advance with its date and quoted spoken line (and "Kul din: 6.5"), ends "Dena hai: Rs 3,050" and "Munshi se bheja gaya" |
-| 2:02 to 2:20 | Proof | Voiceover: "1495 automated tests. About 90 percent on typed lines of the kinds it supports. Real speech: [measured number, or 'not measured yet']. No keys needed: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 1450 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
+| 2:02 to 2:20 | Proof | Voiceover: "1560 automated tests. About 90 percent on typed lines of the kinds it supports. Real speech: [measured number, or 'not measured yet']. No keys needed: docker compose up." | Terminal: `docker compose up` with no `.env`, health check green, then `pnpm test` ending "Tests 1515 passed". Show the accuracy table in `docs/ACCURACY.md` for 3 seconds |
 | 2:20 to 2:35 | Business | Voiceover: "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives can introduce Munshi to the next contractor." | Deck slide 9 or 10 for the table, plain text |
 | 2:35 to 2:40 | End card | Voiceover: "Munshi. Bolo din, saaf hisaab." | Black card: tagline, "Team Billionaire. Code by Abhishek Kumar", `github.com/abhi-0404/munshi-thekedar` |
 
@@ -69,7 +69,7 @@ Be upfront in the voiceover if you type: "Mic is noisy here, so I am typing. It 
 2. (Only if Flow worked on camera) "The same engine reads the phone mic and the text box."
 3. "It asked which Ramesh instead of guessing. Nothing is saved until I say haan."
 4. "The payslip quotes what was said each day, so both can check it."
-5. "1495 automated tests. About 90 percent on typed lines of the kinds it supports. Real speech: [measured number, or 'not measured yet']. No keys needed: docker compose up."
+5. "1560 automated tests. About 90 percent on typed lines of the kinds it supports. Real speech: [measured number, or 'not measured yet']. No keys needed: docker compose up."
 6. "Free up to 10 workers, Rs 99 a month for Pro. Every payslip a worker receives can introduce Munshi to the next contractor."
 7. "Munshi. Bolo din, saaf hisaab."
 
@@ -79,6 +79,6 @@ Be upfront in the voiceover if you type: "Mic is noisy here, so I am typing. It 
 - [ ] Chip "Sarvam: key not set" is visible at least once.
 - [ ] The name question and the haan gate are both shown.
 - [ ] The WhatsApp payslip is shown arriving on a second phone.
-- [ ] Test count and accuracy lines match the deck (1495 tests, 594 corpus, about 90% on first runs, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
+- [ ] Test count and accuracy lines match the deck (1560 tests, 594 corpus, about 90% on first runs, real speech not yet measured). If you measure real-speech accuracy before recording, update both.
 - [ ] No claim of real customers, no paid users, no AI credits in the description. Credit: Team Billionaire, code by Abhishek Kumar.
 - [ ] Link opens while logged out. Keep it public until 2 Dec.

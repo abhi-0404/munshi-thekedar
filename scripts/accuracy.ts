@@ -191,8 +191,9 @@ function main(): void {
   md.push('  supports, so it flatters the parser; a stranger would score lower.');
   md.push('- So the honest expectation on unseen Hinglish of the older kinds is about 88% to 93% (batches B, C and F; batch G is higher but kinder), not 100%; brand-new features score far lower on first contact');
   md.push('  (batch E: 20.3%) until the cases they expose are generalised.');
-  md.push('- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words); the real-speech accuracy');
-  md.push('  of Chrome and Wispr Flow is measured separately and is not in this table.');
+  md.push('- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words);');
+  md.push('  real-speech accuracy through Chrome and Wispr Flow has not been measured yet.');
+  md.push('- This table tests `engine.parse` only. Repairs and choosing between recogniser guesses (`src/web/speech/hear.ts`) have separate tests.');
   md.push('');
   md.push('## Failures in the current run');
   md.push('');

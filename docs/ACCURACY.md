@@ -86,8 +86,9 @@ dayIssue (a day that cannot be trusted: mixed or future). Partial credit is not 
   supports, so it flatters the parser; a stranger would score lower.
 - So the honest expectation on unseen Hinglish of the older kinds is about 88% to 93% (batches B, C and F; batch G is higher but kinder), not 100%; brand-new features score far lower on first contact
   (batch E: 20.3%) until the cases they expose are generalised.
-- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words); the real-speech accuracy
-  of Chrome and Wispr Flow is measured separately and is not in this table.
+- All text is typed. Real speech recognition adds its own errors (mis-heard names, dropped words);
+  real-speech accuracy through Chrome and Wispr Flow has not been measured yet.
+- This table tests `engine.parse` only. Repairs and choosing between recogniser guesses (`src/web/speech/hear.ts`) have separate tests.
 
 ## Failures in the current run
 

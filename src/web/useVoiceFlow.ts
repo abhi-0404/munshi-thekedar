@@ -16,6 +16,7 @@ import {
   type Source,
 } from './session.ts';
 import { NOT_SUPPORTED_MESSAGE } from './speech/recognition.ts';
+import { hasPronoun } from './memory.ts';
 import { bestGuess, bestReply, isEcho, repair } from './speech/hear.ts';
 import { cancelSpeech, isSpeaking, lastSpoken, speak } from './speech/tts.ts';
 import type { ListenMode, VoiceInput } from './speech/voice.ts';
@@ -34,6 +35,9 @@ export const SAY_SAVED_DAY: Record<PastDayOffset, string> = {
 };
 
 /** Quiet gap after the app stops talking, so the reply mic does not hear the tail of the speech. */
+/** After this long without a word the conversation starts fresh. */
+export const FORGET_MS = 5 * 60_000;
+
 export const MIC_OPEN_DELAY_MS = 400;
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -45,6 +49,8 @@ export interface FlowEnv {
   today: string;
   onSaved(): Promise<void>;
   onNav(nav: Nav): void;
+  /** A short warning about unusual money in a result, '' when there is none. */
+  caution(result: ParseResult): string;
 }
 
 export interface VoiceFlow {
@@ -73,11 +79,18 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
   const ownerRef = useRef<object>({});
   const saveRef = useRef<{ result: ParseResult; id: string } | null>(null);
 
+  // The conversation is forgotten after a quiet gap, so "उसको" never points at someone from an hour ago.
+  const lastHeard = useRef(Date.now());
+
   /** Routes recognised or typed text: a reply while a question is open, otherwise a new utterance. */
   const route = useCallback((text: string, source: Source, mode: ListenMode) => {
     const { engine, roster } = envRef.current;
+    const stale = Date.now() - lastHeard.current > FORGET_MS;
+    lastHeard.current = Date.now();
+    if (stale) dispatch({ type: 'forget' });
+    const now = stale ? { ...stateRef.current, turns: [], hint: null } : stateRef.current;
     // The work day is fixed here, when the text is parsed: a save that runs past midnight keeps it.
-    dispatch(routeText(engine, roster, stateRef.current, text, source, mode, todayISO()));
+    dispatch(routeText(engine, roster, now, text, source, mode, todayISO()));
   }, []);
 
   useEffect(() => {
@@ -107,7 +120,7 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
           const now = stateRef.current;
           const heard = (guesses?.length ? guesses : [text]).map((g) => g.trim()).filter((g) => g && !isEcho(g, lastSpoken()));
           const names = now.ambiguity?.candidateIds.map((id) => env.roster.find((w) => w.id === id)).filter((w): w is Worker => !!w) ?? [];
-          const clean = mode === 'reply' ? bestReply(env.engine, names, heard) : bestGuess(env.engine, env.roster, heard, LOW_CONFIDENCE);
+          const clean = mode === 'reply' ? bestReply(env.engine, names, heard) : now.turns.length && heard[0] && hasPronoun(heard[0]) ? repair(heard[0]) : bestGuess(env.engine, env.roster, heard, LOW_CONFIDENCE);
           if (clean) route(clean, source, mode);
           else dispatch({ type: 'heard-nothing' });
         },
@@ -142,7 +155,7 @@ export function useVoiceFlow(env: FlowEnv): VoiceFlow {
         }
         case 'reviewing': {
           if (!s.result) break;
-          await say(e.engine.readBack(s.result, e.roster));
+          await say(`${e.caution(s.result)} ${e.engine.readBack(s.result, e.roster)}`.trim());
           if (alive) dispatch({ type: 'readback-done' });
           break;
         }

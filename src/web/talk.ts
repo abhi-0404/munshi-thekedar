@@ -1,15 +1,16 @@
 // The conversation around the entries: questions it can answer, and a useful next step when a line was not enough.
 // Rules only, no LLM. Nothing here ever saves anything.
-import { numberToHindiWords } from '../engine/index.ts';
+import { jaroWinkler, numberToHindiWords, phoneticKey } from '../engine/index.ts';
 import type { Engine, ParseResult, Worker } from '../engine/types.ts';
 import type { Card } from './cards.ts';
+import type { VerticalAsk } from './memory.ts';
 import { plain, usable } from './speech/hear.ts';
 
 export type Ask = 'hello' | 'help' | 'thanks' | 'absent' | 'present' | 'left' | 'advance' | 'crew' | 'whose-hisaab' | 'total' | 'day' | 'time' | 'you' | 'outside';
 
 /** A question about one worker: "Raju aaya kya?", "Raju ka rate?". */
 export interface About {
-  ask: 'status' | 'rate';
+  ask: 'status' | 'rate' | VerticalAsk;
   workerId: string;
 }
 
@@ -45,8 +46,22 @@ export function askOf(text: string): Ask | null {
 export function aboutOf(engine: Pick<Engine, 'parse'>, roster: Worker[], text: string): About | null {
   const t = plain(text);
   const rate = has(t, ['रेट', 'rate', 'दिहाड़ी', 'dihadi', 'मजदूरी', 'mazdoori']) && !/\d/.test(t);
-  const asks = /^(क्या|kya|did|is|was) /.test(t) || / (क्या|kya)$/.test(t) || /[?？]\s*$/.test(text);
-  if (!asks && !rate) return null;
+  const parsed = engine.parse(text, roster);
+  const entry = entryLike(parsed);
+  const asks = kyaForm(t) || (/[?？]\s*$/.test(text) && !entry);
+  const when = has(t, ['कब', 'kab', 'when']);
+  const last = has(t, ['आखिरी', 'आख़िरी', 'aakhri', 'last']);
+  const count = has(t, ['कितने', 'कितना', 'kitne', 'kitna', 'how many', 'how much']);
+  const money = has(t, ['एडवांस', 'advance', 'उधार', 'udhaar']);
+  const over: VerticalAsk | null =
+    parsed.query && count && has(t, ['बाकी', 'baaki', 'baki', 'बकाया', 'bakaya']) && !has(t, ['हिसाब', 'hisaab', 'हफ्ते', 'hafte']) ? 'balance'
+    : entry || /\d/.test(t) ? null
+    : money && (when || last) ? 'last-advance'
+    : count && has(t, ['दिन', 'din', 'days']) ? 'month'
+    : (has(t, ['बकाया', 'bakaya', 'balance', 'बैलेंस']) && !has(t, ['दिया', 'दिए', 'diya', 'diye'])) || (has(t, ['बाकी', 'baaki', 'baki']) && count) ? 'balance'
+    : when ? 'last-seen'
+    : null;
+  if (!asks && !rate && !over) return null;
   const bare = t.replace(/^(क्या|kya|did|is|was) /, '').replace(/ (क्या|kya)$/, '');
   const words = bare.split(' ');
   // the shortest start of the line that names exactly one worker
@@ -54,10 +69,27 @@ export function aboutOf(engine: Pick<Engine, 'parse'>, roster: Worker[], text: s
     for (let i = 0; i + n <= words.length; i++) {
       const r = engine.parse(`${words.slice(i, i + n).join(' ')} आया`, roster);
       const named = r.actions.filter((a) => a.kind === 'attendance' && !a.implicit);
-      if (named.length === 1 && r.actions.length === 1 && !r.ambiguities.length && r.confidence >= 0.9) return { ask: rate ? 'rate' : 'status', workerId: named[0]!.workerId };
+      if (named.length === 1 && r.actions.length === 1 && !r.ambiguities.length && r.confidence >= 0.9) return { ask: rate ? 'rate' : (over ?? 'status'), workerId: named[0]!.workerId };
     }
   }
   return null;
+}
+
+const kyaForm = (t: string) => /^(क्या|kya|did|is|was|are|were) /.test(t) || / (क्या|kya)$/.test(t);
+
+/** More than "somebody came": money, a half day, several people, a whole crew or a hisaab query. A "?" added by dictation must not swallow it. */
+function entryLike(r: ParseResult): boolean {
+  return (
+    !!r.query ||
+    r.ambiguities.length > 0 ||
+    r.actions.length > 1 ||
+    r.actions.some((a) => a.kind !== 'attendance' || a.days !== 1 || a.implicit === true)
+  );
+}
+
+/** A yes/no question by its shape: "kya ... aaye?", "... aaye kya". Never an entry, even when it names several people. */
+export function isQuestion(engine: Pick<Engine, 'parse'>, roster: Worker[], text: string): boolean {
+  return kyaForm(plain(text)) || (/[?？]\s*$/.test(text) && !entryLike(engine.parse(text, roster)));
 }
 
 const nameHi = (w: Worker) => (w.nameHi ?? w.name).split(' ')[0]!;
@@ -72,6 +104,7 @@ const STATUS_HI: Record<Card['status'], string> = { unmarked: 'की हाज�
 export function answerAbout(about: About, cards: Card[]): string {
   const c = cards.find((x) => x.worker.id === about.workerId);
   if (!c) return 'ये नाम क्रू में नहीं मिला।';
+  if (about.ask !== 'status' && about.ask !== 'rate') return '';
   if (about.ask === 'rate') return `${nameHi(c.worker)} का रेट ${numberToHindiWords(c.worker.dailyRate)} रुपये रोज़।`;
   const money = c.advance ? `, एडवांस ${numberToHindiWords(c.advance)} रुपये` : '';
   return c.status === 'unmarked' ? `${nameHi(c.worker)} ${STATUS_HI.unmarked}${money}।` : `आज ${nameHi(c.worker)} ${STATUS_HI[c.status]}${money}।`;
@@ -125,11 +158,13 @@ export function answer(ask: Ask, cards: Card[], now: Date = new Date(), total = 
 
 /** Why a line could not be used and what to say next. */
 export interface Hint {
-  kind: 'unknown-name' | 'what-about' | 'how-much' | 'example';
+  kind: 'unknown-name' | 'who' | 'what-about' | 'how-much' | 'example';
   /** Spoken and shown, in Hindi. */
   say: string;
   /** The name to add to the crew. */
   name?: string;
+  /** A crew member whose name sounds close: "Raju hi hai" teaches the new spelling. */
+  maybe?: { id: string; name: string };
   /** The line to complete with the next words ("राजू" + "आधा दिन"). */
   partial?: string;
 }
@@ -145,7 +180,17 @@ export function hintFor(engine: Pick<Engine, 'parse'>, roster: Worker[], text: s
   if (name && known) {
     const words = bare.split(' ');
     const heard = words.find((w, i) => !NOT_NAMES.has(w) && usable(engine.parse(words.map((x, k) => (k === i ? known : x)).join(' '), roster), low));
-    if (heard) return { kind: 'unknown-name', say: `${heard} आपकी क्रू में नहीं है। जोड़ना हो तो नीचे दबाइए।`, name };
+    if (heard) {
+      const key = phoneticKey(name.toLowerCase());
+      const ranked = roster
+        .map((w) => ({ w, score: jaroWinkler(key, phoneticKey(w.name.split(' ')[0]!.toLowerCase())) }))
+        .sort((x, y) => y.score - x.score);
+      const near = ranked[0];
+      // two close names (two Rameshes): offering one of them would teach it to the wrong person
+      const tie = !!near && !!ranked[1] && near.score - ranked[1].score < 0.03;
+      const maybe = near && !tie && near.score >= 0.75 ? { id: near.w.id, name: near.w.name } : undefined;
+      return { kind: 'unknown-name', say: maybe ? `${heard} नाम नहीं मिला। क्या ये ${nameHi(near!.w)} है?` : `${heard} आपकी क्रू में नहीं है। जोड़ना हो तो नीचे दबाइए।`, name, ...(maybe ? { maybe } : {}) };
+    }
   }
   const short = bare.split(' ').length <= 5;
   // A known name with nothing said about it: the same words plus "came" would make sense.

@@ -26,6 +26,6 @@ same worker and date are all stored; the latest `createdAt` wins when the hisaab
 Advances and payments on the same date do add up. One bad entry fails the whole batch (all-or-nothing).
 
 Errors: 400 `{ error: string, details?: string[] }` for validation, 404 `{ error: "not found" }`.
-Validation is hand-written (no schema library). Body size limit 5 MB (audio), 100 KB for JSON.
+Validation is hand-written (no schema library). Body limits: audio 5 MB, `POST /api/entries` 1 MB (up to 1000 entries), other JSON 100 KB. Larger bodies get 413, a wrong method 405, a speech call without a key 501, a Sarvam failure 502, an unexpected error 500. `saveId` is 8 to 64 letters, digits or hyphens.
 On first start with an empty database the server seeds the demo roster and sample week automatically.
 Static: everything not under /api serves `dist/` with SPA fallback to `dist/index.html`.

@@ -35,9 +35,13 @@ interface ReviewPanelProps {
   onDismiss: () => void;
   /** Opens the crew form with this name filled in. */
   onAddName?: (name: string) => void;
+  /** The name heard is this worker's: remember it. */
+  onLearn?: (workerId: string, heard: string) => void;
+  /** A warning about unusual money. */
+  caution?: string;
 }
 
-export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick, onRetry, onDismiss, onAddName }: ReviewPanelProps) {
+export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick, onRetry, onDismiss, onAddName, onLearn, caution }: ReviewPanelProps) {
   const { phase, result, ambiguity } = state;
 
   const readBack = useMemo(() => {
@@ -94,6 +98,11 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
           <p className="readback lang-hi" lang="hi">
             {state.hint.say}
           </p>
+          {state.hint.name && state.hint.maybe && onLearn && (
+            <button type="button" className="btn btn-yes" onClick={() => onLearn(state.hint?.maybe?.id ?? '', state.hint?.name ?? '')}>
+              {state.hint.maybe.name} hi hai
+            </button>
+          )}
           {state.hint.name && onAddName && (
             <button type="button" className="btn btn-primary" onClick={() => onAddName(state.hint?.name ?? '')}>
               <Icon name="plus" />
@@ -137,6 +146,11 @@ export function ReviewPanel({ state, roster, engine, micOn, onYes, onNo, onPick,
 
       {(phase === 'reviewing' || phase === 'confirming' || phase === 'saving') && (
         <div className="confirm">
+          {caution && (
+            <p className="warn caution lang-hi" lang="hi">
+              {caution}
+            </p>
+          )}
           {readBack && (
             <p className="readback lang-hi" lang="hi">
               {readBack}

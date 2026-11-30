@@ -1,7 +1,7 @@
 // Text to speech: Sarvam audio from /api/tts when available, otherwise speechSynthesis (hi-IN).
 // speak() resolves when the speech ends, is cancelled, or fails, so callers can always await it.
 import { API_BASE } from '../store/apiStore.ts';
-import { conversational, hindiVoices, isNeural, spokenParts, type SpokenPart } from './natural.ts';
+import { conversational, hindiVoices, isNeural, spokenParts, vary, type SpokenPart } from './natural.ts';
 
 let useSarvam = false;
 let cancelCurrent: (() => void) | null = null;
@@ -213,8 +213,9 @@ export function cancelSpeech(owner?: object): void {
 }
 
 /** Speaks `text` and resolves when finished (or cancelled). Never rejects. */
-export async function speak(text: string, owner?: object): Promise<void> {
-  if (!text.trim()) return;
+export async function speak(line: string, owner?: object): Promise<void> {
+  if (!line.trim()) return;
+  const text = vary(line);
   cancelSpeech();
   currentOwner = owner ?? null;
   lastText = conversational(text);

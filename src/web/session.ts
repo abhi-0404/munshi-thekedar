@@ -5,7 +5,8 @@
 //                 |          ^  (asking-which, once per unclear name)
 //                 +-> idle (query: hisaab / summary)       any phase -> error
 //
-import { aboutOf, askOf, completed, hintFor, type About, type Ask, type Hint } from './talk.ts';
+import { hasPronoun, remember, resolveAlso, resolvePronoun, turnOf, type Turn } from './memory.ts';
+import { aboutOf, askOf, completed, hintFor, isQuestion, type About, type Ask, type Hint } from './talk.ts';
 import type { Action, Ambiguity, Engine, Entry, ParseResult, Reply, Worker } from '../engine/types.ts';
 import { addDays, todayISO, type Period } from './format.ts';
 
@@ -54,6 +55,8 @@ export interface SessionState {
   hint: Hint | null;
   /** Spoken lines in a row that could not be used: after two the mic stops opening by itself. */
   lowCount: number;
+  /** The last few confirmed lines and questions (see memory.ts). Survives resets, never grows past MAX_TURNS. */
+  turns: Turn[];
 }
 
 export const initialSession: SessionState = {
@@ -74,6 +77,7 @@ export const initialSession: SessionState = {
   savedCount: 0,
   hint: null,
   lowCount: 0,
+  turns: [],
 };
 
 export type SessionEvent =
@@ -94,7 +98,9 @@ export type SessionEvent =
   | { type: 'retry' }
   | { type: 'nav-done' }
   | { type: 'cancel' }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  /** A long quiet gap: the conversation is over. */
+  | { type: 'forget' };
 
 function bump(s: SessionState, patch: Partial<SessionState>): SessionState {
   return { ...s, ...patch, seq: s.seq + 1 };
@@ -102,7 +108,7 @@ function bump(s: SessionState, patch: Partial<SessionState>): SessionState {
 
 /** A clean state (nothing pending) with a fresh seq. */
 function fresh(s: SessionState, patch: Partial<SessionState> = {}): SessionState {
-  return { ...initialSession, micSupported: s.micSupported, ...patch, seq: s.seq + 1 };
+  return { ...initialSession, micSupported: s.micSupported, turns: s.turns, ...patch, seq: s.seq + 1 };
 }
 
 function isActionable(r: ParseResult): boolean {
@@ -156,6 +162,7 @@ export interface RouteState {
   phase: Phase;
   ambiguity: Ambiguity | null;
   hint?: Hint | null;
+  turns?: Turn[];
 }
 
 /**
@@ -179,9 +186,19 @@ export function routeText(
 ): SessionEvent {
   const waiting = s.phase === 'asking-which' || s.phase === 'confirming' || s.phase === 'reviewing';
   if (!waiting) {
+    const turns = s.turns ?? [];
+    // "उसका हिसाब", "उसको 500 और दो": the one person being talked about
+    const said = text;
+    text = resolvePronoun(engine, said, turns, roster) ?? resolveAlso(said, turns, roster) ?? said;
     const about = aboutOf(engine, roster, text);
     if (about) return { type: 'about', text, source, about };
     const result = engine.parse(text, roster);
+    // "kya Raju aur Suresh aaye?" asks. It must not be read as an entry.
+    if (isQuestion(engine, roster, said) && !result.query) return { type: 'talk', text: said, source, ask: askOf(said) ?? 'outside' };
+    // a pronoun with nobody to point at: ask, do not guess
+    if (text === said && hasPronoun(said) && !isUsableSentence(result)) {
+      return { type: 'utterance', text: said, source, result, date: dateForResult(result, today), hint: { kind: 'who', say: 'किसकी बात है? नाम के साथ पूरी बात बोलिए।' } };
+    }
     if (isUsableSentence(result)) return { type: 'utterance', text, source, result, date: dateForResult(result, today) };
     const ask = askOf(text);
     if (ask) return { type: 'talk', text, source, ask };
@@ -268,7 +285,7 @@ function onUtterance(s: SessionState, text: string, source: Source, rawResult: P
   const q = result.query;
   if (q) {
     if (q.kind === 'hisaab') {
-      return bump(s, { ...base, phase: 'idle', result: null, date: '', nav: { kind: 'hisaab', workerId: q.workerId, period: q.period } });
+      return bump(s, { ...base, phase: 'idle', result: null, date: '', nav: { kind: 'hisaab', workerId: q.workerId, period: q.period }, turns: remember(s.turns, { workerIds: [q.workerId] }) });
     }
     if (q.kind === 'summary-today') {
       return bump(s, { ...base, phase: 'idle', result: null, date: '', nav: { kind: 'summary-today' } });
@@ -289,12 +306,12 @@ function onUtterance(s: SessionState, text: string, source: Source, rawResult: P
   }
   if (result.confidence < LOW_CONFIDENCE || !isActionable(result)) {
     // Written text the engine could not use: say so and wait. Do not open the mic, the person is typing.
-    if (isWrittenSource(source)) return bump(s, { ...base, hint, phase: 'idle', notice: 'low-confidence' });
+    if (isWrittenSource(source)) return bump(s, { ...base, hint, turns: [], phase: 'idle', notice: 'low-confidence' });
     // Typing-only browser: there is no mic to keep open, wait for the next line.
-    if (!s.micSupported) return bump(s, { ...base, hint, phase: 'idle', notice: 'low-confidence' });
+    if (!s.micSupported) return bump(s, { ...base, hint, turns: [], phase: 'idle', notice: 'low-confidence' });
     // Spoken: say what is missing and keep the mic open, but never loop: after two such lines wait for a tap.
     const lowCount = s.lowCount + 1;
-    return bump(s, { ...base, hint, lowCount, phase: lowCount < (hint?.partial ? MAX_UNCLEAR + 1 : MAX_UNCLEAR) ? 'listening' : 'idle', notice: 'low-confidence' });
+    return bump(s, { ...base, hint, turns: [], lowCount, phase: lowCount < (hint?.partial ? MAX_UNCLEAR + 1 : MAX_UNCLEAR) ? 'listening' : 'idle', notice: 'low-confidence' });
   }
   if (result.ambiguities.length > 0) {
     return bump(s, { ...base, phase: 'asking-which', ambiguity: result.ambiguities[0] });
@@ -312,6 +329,7 @@ function onDiscard(s: SessionState): SessionState {
     // Typing-only browser: never reopen the mic, go idle and let the status line say "dobara likhiye ya boliye".
     phase: s.micSupported ? 'listening' : 'idle',
     notice: 'discarded',
+    turns: [],
     result: null,
     date: '',
     ambiguity: null,
@@ -331,6 +349,7 @@ function onChoice(s: SessionState, workerId: string): SessionState {
       date: '',
       ambiguity: null,
       nav: { kind: 'hisaab', workerId, period: s.queryPeriod },
+      turns: remember(s.turns, { workerIds: [workerId] }),
       queryPeriod: null,
       notice: null,
       unclearCount: 0,
@@ -382,7 +401,7 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
       return fresh(s, { transcript: e.text, source: e.source, nav: { kind: 'talk', ask: e.ask } });
     case 'about':
       if (s.phase === 'saving') return s;
-      return fresh(s, { transcript: e.text, source: e.source, nav: { kind: 'about', about: e.about } });
+      return fresh(s, { transcript: e.text, source: e.source, nav: { kind: 'about', about: e.about }, turns: remember(s.turns, { workerIds: [e.about.workerId] }) });
     case 'reply':
       return onReply(s, e.reply);
     case 'readback-done':
@@ -398,7 +417,7 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
       return s;
     case 'save-ok':
       if (s.phase !== 'saving') return s;
-      return bump(s, { phase: 'saved', savedCount: s.result?.actions.length ?? 0, ambiguity: null, error: null });
+      return bump(s, { phase: 'saved', savedCount: s.result?.actions.length ?? 0, ambiguity: null, error: null, turns: s.result ? remember(s.turns, turnOf(s.result)) : s.turns });
     case 'save-failed':
       if (s.phase !== 'saving') return s;
       return bump(s, { phase: 'error', error: e.message });
@@ -407,6 +426,8 @@ export function reduce(s: SessionState, e: SessionEvent): SessionState {
       return fresh(s);
     case 'nav-done':
       return s.nav ? { ...s, nav: null } : s;
+    case 'forget':
+      return s.turns.length ? { ...s, turns: [], hint: null } : s;
     case 'cancel':
     case 'reset':
       return fresh(s);

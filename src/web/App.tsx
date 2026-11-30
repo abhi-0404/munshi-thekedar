@@ -13,6 +13,7 @@ import { ReviewPanel } from './components/ReviewPanel.tsx';
 import { dayWord, formatDateShort, periodRange, summaryTodayHi, todayISO, type Period } from './format.ts';
 import { isReviewPhase, type Nav } from './session.ts';
 import { configureTts, speak } from './speech/tts.ts';
+import { answerVertical, cautionFor, profileOf, type Profile } from './memory.ts';
 import { answer as answerFor, answerAbout } from './talk.ts';
 import { createVoiceInput } from './speech/voice.ts';
 import { pickStore, type Health, type Store } from './store/index.ts';
@@ -72,6 +73,7 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
   const [adding, setAdding] = useState(0);
   const [newName, setNewName] = useState('');
   const [answer, setAnswer] = useState('');
+  const [retryLine, setRetryLine] = useState('');
   const [todayEntries, setTodayEntries] = useState<Entry[]>([]);
   const [contractor, setContractor] = useState(DEMO_CONTRACTOR);
   const [version, setVersion] = useState(0);
@@ -112,7 +114,16 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
         };
         const cards = cardsRef.current;
         if (nav.kind === 'summary-today') tell(summaryTodayHi(countStatuses(cards)));
-        else if (nav.kind === 'about') tell(answerAbout(nav.about, cards));
+        else if (nav.kind === 'about') {
+          const { ask, workerId } = nav.about;
+          const w = rosterRef.current.find((x) => x.id === workerId);
+          if (ask === 'status' || ask === 'rate' || !w) tell(answerAbout(nav.about, cards));
+          else
+            void store
+              .entries()
+              .then((entries) => tell(answerVertical(ask, w, profileOf(engine, w, entries, today), today)))
+              .catch(() => {});
+        }
         else if (nav.ask === 'total') {
           const { from, to } = periodRange('week', today);
           void store
@@ -135,7 +146,30 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
     [store, today],
   );
 
+  // Vertical memory: the ledger is read once per change, and each worker becomes one small profile when needed.
+  const ledger = useRef<Entry[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void store
+      .entries()
+      .then((e) => {
+        if (alive) ledger.current = e;
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [store, version]);
+  const profile = useCallback(
+    (id: string): Profile | null => {
+      const w = rosterRef.current.find((x) => x.id === id);
+      return w ? profileOf(engine, w, ledger.current, today) : null;
+    },
+    [today],
+  );
+
   const flow = useVoiceFlow({
+    caution: (result) => cautionFor(result.actions, rosterRef.current, profile),
     engine,
     store,
     voice,
@@ -206,6 +240,26 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
     setTab('crew');
     setAdding((n) => n + 1);
   }, []);
+  // "Raju hi hai": the spelling the mic heard becomes one of this worker's names, and the line is tried again.
+  const learnName = useCallback(
+    async (id: string, heard: string, line: string) => {
+      const w = rosterRef.current.find((x) => x.id === id);
+      if (!w) return;
+      try {
+        await store.saveWorker({ ...w, aliases: [...new Set([...(w.aliases ?? []), heard])].slice(-20) });
+        await reload();
+        setRetryLine(line);
+      } catch (err) {
+        setLoadError(err instanceof Error ? err.message : 'Naam save nahi hua');
+      }
+    },
+    [store, reload],
+  );
+  useEffect(() => {
+    if (!retryLine) return;
+    setRetryLine('');
+    flow.submitText(retryLine, 'typed');
+  }, [retryLine, flow]);
   const addFirst = useCallback(() => {
     setNewName('');
     setTab('crew');
@@ -230,6 +284,12 @@ function Main({ store, health }: { store: Store; health: Health | null }) {
               onPick={flow.pickCandidate}
               onRetry={flow.retry}
               onDismiss={flow.cancel}
+              onLearn={(id, heard) => {
+                const line = state.transcript;
+                flow.cancel();
+                void learnName(id, heard, line);
+              }}
+              caution={pending ? cautionFor(pending.actions, roster, profile) : ''}
               onAddName={(name) => {
                 flow.cancel();
                 addName(name);
